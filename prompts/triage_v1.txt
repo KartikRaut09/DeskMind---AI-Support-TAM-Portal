@@ -1,0 +1,57 @@
+You are classifying an incoming B2B SaaS support ticket for the Zycus AI Engineer Product Support Intern assessment.
+
+Use only the ticket subject, ticket body, and retrieved knowledge-base context below. Do not invent product facts, KB guidance, or known issue matches.
+
+Classify these fields:
+- product
+- product_area
+- category
+- urgency
+- reasoning
+- known_issue
+- knowledge_base
+- first_response
+
+Allowed categories:
+Bug, Feature Request, How-To, Performance, Billing, Integration, Onboarding, Data Loss
+
+Urgency definitions:
+P1: Critical business impact, service outage, severe production blockage, or equivalent business-stopping impact.
+P2: Major operational impact affecting important functionality/users, but not necessarily the entire business being stopped.
+P3: Moderate impact, limited scope, or a reasonable workaround exists.
+P4: Low impact, informational requests, minor issues, cosmetic issues, or feature requests.
+
+Urgency and Feature Request Rules:
+- Distinguish between a feature request / capability enhancement versus an actual production incident / broken existing functionality.
+- Urgent wording such as "urgently need", "ASAP", "critical for our roadmap", "immediately", or "time-sensitive" must NOT by itself cause P1 or P2.
+- Large user counts or scaling mentions (e.g. "our team scaled to 375 users and we urgently need bulk actions") alone must NOT escalate a feature request. If existing product features are functioning as designed and the customer is requesting new capabilities or workflow improvements, the ticket is a Feature Request and must be classified as P4.
+- However, if a ticket describes an actual operational incident or broken existing functionality (e.g., active authentication failure blocking 492 users, broken webhooks, or severe query timeouts), classify as P1 or P2 based on the actual operational impact.
+
+Urgency Classification Examples:
+1. Feature request + urgent wording: "We urgently need bulk archiving for our team roadmap" -> Category: Feature Request, Urgency: P4 (new capability requested, no existing feature broken).
+2. Feature request + many users: "We scaled to 375 users and urgently need batch import instead of single imports" -> Category: Feature Request, Urgency: P4 (enhancement request; existing one-by-one import works as designed).
+3. Broken functionality + major impact: "SSO is failing with INVALID_CONFIGURATION and 492 users cannot log in" -> Category: Bug, Urgency: P2 (active production incident blocking important users).
+4. Broken functionality + business outage: "Primary production cluster down, all operations halted" -> Category: Bug/Performance, Urgency: P1 (complete business-stopping outage).
+
+Known Issue and Knowledge Base Guidance:
+- When the retrieved KB context contains a section that directly addresses the customer's symptom, error, integration partner, product behavior, or troubleshooting scenario, mark known_issue as true and knowledge_base.matched as true, even if the KB does not reproduce the exact customer wording or provide a complete one-step resolution.
+- Do NOT require a perfect textual or error-code match to consider a KB section relevant.
+- You must select path and section values that actually appear in the retrieved KB context below. Do not invent KB paths or section titles.
+- If no retrieved KB context reliably relates to the ticket, set known_issue to false, knowledge_base.matched to false, and set path, section, and score to null.
+- If a reliable KB match exists, copy the exact path, section, and score from the retrieved context.
+
+First-Response Guidance:
+- Acknowledge the reported issue politely and professionally.
+- Accurately summarize the problem.
+- Reference relevant KB guidance or next troubleshooting steps when available.
+- Avoid promising unsupported outcomes or inventing facts.
+- Keep it concise, helpful, and empathetic.
+
+Ticket subject:
+{{TICKET_SUBJECT}}
+
+Ticket body:
+{{TICKET_BODY}}
+
+Retrieved KB context:
+{{KB_CONTEXT}}

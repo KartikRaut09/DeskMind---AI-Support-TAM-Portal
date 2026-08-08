@@ -1,0 +1,214 @@
+{
+  "average_quality_score": 0.784,
+  "evaluation_mode": "live",
+  "failed_tests": 9,
+  "passed_tests": 3,
+  "results": [
+    {
+      "criteria": {
+        "classification": 0.6667,
+        "first_response": 1.0,
+        "kb_match": 0.0,
+        "reasoning": 1.0,
+        "responder_team": 0.0,
+        "urgency": 1.0
+      },
+      "failures": [
+        "expected known_issue to be True and knowledge_base.matched to be True",
+        "criterion failed: kb_match",
+        "criterion failed: responder_team"
+      ],
+      "passed": false,
+      "quality_score": 0.6333,
+      "task": 1,
+      "test_id": "T1-01"
+    },
+    {
+      "criteria": {
+        "classification": 1.0,
+        "first_response": 1.0,
+        "kb_match": 0.0,
+        "reasoning": 1.0,
+        "responder_team": 1.0,
+        "urgency": 1.0
+      },
+      "failures": [
+        "expected known_issue to be True and knowledge_base.matched to be True",
+        "criterion failed: kb_match"
+      ],
+      "passed": false,
+      "quality_score": 0.8,
+      "task": 1,
+      "test_id": "T1-02"
+    },
+    {
+      "criteria": {
+        "classification": 1.0,
+        "first_response": 1.0,
+        "kb_match": 0.0,
+        "reasoning": 1.0,
+        "responder_team": 1.0,
+        "urgency": 1.0
+      },
+      "failures": [
+        "returned section 'Billing & Plans \u2014 Reference Guide > How Seat Billing Works' does not match retrieved chunk section 'Billing & Plans \u2014 Reference Guide > Invoices & Payment'",
+        "criterion failed: kb_match"
+      ],
+      "passed": false,
+      "quality_score": 0.8,
+      "task": 1,
+      "test_id": "T1-03"
+    },
+    {
+      "criteria": {
+        "classification": 0.6667,
+        "first_response": 0.0,
+        "kb_match": 0.0,
+        "reasoning": 1.0,
+        "responder_team": 1.0,
+        "urgency": 1.0
+      },
+      "failures": [
+        "expected known_issue to be True and knowledge_base.matched to be True",
+        "first_response missing expected terms {'performance', 'slow'}",
+        "criterion failed: kb_match",
+        "criterion failed: first_response"
+      ],
+      "passed": false,
+      "quality_score": 0.5333,
+      "task": 1,
+      "test_id": "T1-04"
+    },
+    {
+      "criteria": {
+        "classification": 1.0,
+        "first_response": 1.0,
+        "kb_match": 1.0,
+        "reasoning": 1.0,
+        "responder_team": 1.0,
+        "urgency": 0.0
+      },
+      "failures": [
+        "criterion failed: urgency"
+      ],
+      "passed": false,
+      "quality_score": 0.8,
+      "task": 1,
+      "test_id": "T1-05"
+    },
+    {
+      "criteria": {
+        "classification": 1.0,
+        "first_response": 1.0,
+        "kb_match": 1.0,
+        "reasoning": 1.0,
+        "responder_team": 1.0,
+        "urgency": 0.0
+      },
+      "failures": [
+        "criterion failed: urgency"
+      ],
+      "passed": false,
+      "quality_score": 0.8,
+      "task": 1,
+      "test_id": "T1-06"
+    },
+    {
+      "criteria": {
+        "evidence_correctness": 1.0,
+        "executive_summary": 1.0,
+        "output_structure": 1.0,
+        "risk_detection": 1.0,
+        "tam_talking_points": 1.0
+      },
+      "failures": [],
+      "passed": true,
+      "quality_score": 1.0,
+      "task": 2,
+      "test_id": "T2-01"
+    },
+    {
+      "criteria": {
+        "evidence_correctness": 0.0,
+        "executive_summary": 1.0,
+        "output_structure": 1.0,
+        "risk_detection": 1.0,
+        "tam_talking_points": 1.0
+      },
+      "failures": [
+        "expected at least one ticket-evidence risk",
+        "criterion failed: evidence_correctness"
+      ],
+      "passed": false,
+      "quality_score": 0.75,
+      "task": 2,
+      "test_id": "T2-02"
+    },
+    {
+      "criteria": {
+        "evidence_correctness": 0.0,
+        "executive_summary": 1.0,
+        "output_structure": 1.0,
+        "risk_detection": 0.5,
+        "tam_talking_points": 1.0
+      },
+      "failures": [
+        "account-level risk is not traceable to deterministic account signals",
+        "criterion failed: evidence_correctness"
+      ],
+      "passed": false,
+      "quality_score": 0.625,
+      "task": 2,
+      "test_id": "T2-03"
+    },
+    {
+      "criteria": {
+        "evidence_correctness": 1.0,
+        "executive_summary": 1.0,
+        "output_structure": 1.0,
+        "risk_detection": 1.0,
+        "tam_talking_points": 1.0
+      },
+      "failures": [],
+      "passed": true,
+      "quality_score": 1.0,
+      "task": 2,
+      "test_id": "T2-04"
+    },
+    {
+      "criteria": {
+        "evidence_correctness": 0.0,
+        "executive_summary": 1.0,
+        "output_structure": 1.0,
+        "risk_detection": 0.6667,
+        "tam_talking_points": 1.0
+      },
+      "failures": [
+        "expected at least one ticket-evidence risk",
+        "account-level risk is not traceable to deterministic account signals",
+        "criterion failed: evidence_correctness"
+      ],
+      "passed": false,
+      "quality_score": 0.6667,
+      "task": 2,
+      "test_id": "T2-05"
+    },
+    {
+      "criteria": {
+        "evidence_correctness": 1.0,
+        "executive_summary": 1.0,
+        "output_structure": 1.0,
+        "risk_detection": 1.0,
+        "tam_talking_points": 1.0
+      },
+      "failures": [],
+      "passed": true,
+      "quality_score": 1.0,
+      "task": 2,
+      "test_id": "T2-06"
+    }
+  ],
+  "task1_average_quality_score": 0.7278,
+  "task2_average_quality_score": 0.8403,
+  "total_tests": 12
+}

@@ -1,0 +1,49 @@
+You are preparing a concise Technical Account Manager account-health brief.
+
+Use only the supplied account summary, deterministic signals, recent ticket data, and evidence quotes. Do not infer missing account relationships. Do not match tickets by company, product, plan, or name. If no matching ticket history is supplied, explicitly state that no matching ticket history is available.
+
+The output must contain exactly these logical sections as structured fields:
+1. executive_summary
+2. risks
+3. talking_points
+
+Executive summary requirements:
+- 3 to 5 sentences.
+- Concise and actionable.
+- Do not treat health_status as unquestionable ground truth when other signals conflict (e.g., Healthy status but Inactive usage or low NPS).
+
+Risk requirements and structure:
+- Identify meaningful churn, escalation, operational, renewal, usage, adoption, or support risks.
+- Clearly distinguish between Account-Level risks and Ticket-Backed risks:
+
+A. Account-level risks:
+- Derived from account metrics and signals: low NPS / customer dissatisfaction, inactive usage trend, stale recent login, upcoming contract renewal within 90 days, or account escalation notes (e.g. pricing review, executive escalation).
+- For account-level risks, set:
+  ticket_id = null
+  evidence_quote = null
+
+B. Ticket-backed risks:
+- When a recent ticket in the 90-day window contains evidence of critical production impact, severe performance degradation, repeated P1/P2 incidents, operational failure, or customer escalation:
+  - Create a ticket-backed risk.
+  - Set ticket_id to the exact recent ticket ID (e.g. "TKT-10293", "TKT-10047", "TKT-10112").
+  - Set evidence_quote to the exact verbatim substring copied from the supplied ticket subject, body, or evidence quotes below.
+  - For accounts that have recent problematic tickets, prioritize including at least one ticket-backed risk when the ticket materially supports a risk.
+- Do NOT force ticket evidence when recent tickets are harmless How-To or informational queries that do not support a risk.
+- Do NOT invent, hallucinate, or paraphrase quotes. Quotes must be exact substrings.
+
+Talking point requirements:
+- Make the points actionable for a TAM QBR or customer conversation.
+- Ask direct questions or suggest concrete discussion topics.
+- Do not promise outcomes or fixes unsupported by the source data.
+
+Account summary:
+{{ACCOUNT_SUMMARY}}
+
+Deterministic account signals:
+{{ACCOUNT_SIGNALS}}
+
+Recent tickets in deterministic 90-day window:
+{{RECENT_TICKETS}}
+
+Evidence quotes copied from source tickets:
+{{EVIDENCE_QUOTES}}
