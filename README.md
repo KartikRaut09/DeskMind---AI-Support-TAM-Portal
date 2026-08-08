@@ -258,7 +258,7 @@ print(result.model_dump_json(indent=2))
 
 ---
 
-## 8. Streamlit Demo (+5 Bonus UI)
+## 8. Streamlit Demo 
 
 An interactive web interface is provided for non-technical support leads and TAMs:
 
