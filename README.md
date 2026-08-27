@@ -1,6 +1,6 @@
-# Zycus AI Engineer – Product Support Intern Assignment
+# DeskMind — AI Support & TAM Intelligence Platform
 
-This repository implements an enterprise-grade AI product-support and Technical Account Management (TAM) intelligence platform for the Zycus technical assessment. The system provides intelligent support ticket triage, retrieval-grounded knowledge base matching, deterministic SLA responder routing, customer account health briefs with verbatim ticket evidence, an anti-gaming evaluation harness, and an interactive Streamlit demonstration UI.
+This repository implements an enterprise-grade AI product-support and Technical Account Management (TAM) intelligence platform. The system provides intelligent support ticket triage, retrieval-grounded knowledge base matching, deterministic SLA responder routing, customer account health briefs with verbatim ticket evidence, an anti-gaming evaluation harness, and an interactive Streamlit demonstration UI.
 
 ---
 

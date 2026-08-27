@@ -1,4 +1,4 @@
-You are classifying an incoming B2B SaaS support ticket for the Zycus AI Engineer Product Support Intern assessment.
+You are classifying an incoming B2B SaaS support ticket.
 
 Use only the ticket subject, ticket body, and retrieved knowledge-base context below. Do not invent product facts, KB guidance, or known issue matches.
 

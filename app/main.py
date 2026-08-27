@@ -58,7 +58,7 @@ def _mock_task2_llm(_prompt):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Zycus AI Engineer Product Support Demo Entry Point")
+    parser = argparse.ArgumentParser(description="DeskMind — AI Support & TAM Demo")
     parser.add_argument("--demo", action="store_true", help="Run deterministic offline demonstration without calling live API")
     args = parser.parse_args()
 
@@ -67,7 +67,7 @@ def main():
     knowledge_base = load_knowledge_base()
 
     print("==================================================")
-    print("ZYCUS AI ENGINEER — PRODUCT SUPPORT SYSTEM DEMO")
+    print("DESKMIND — AI SUPPORT & TAM SYSTEM DEMO")
     print("==================================================")
     print(f"[*] Loaded {len(tickets)} support tickets from data/tickets.json")
     print(f"[*] Loaded {len(accounts)} customer accounts from data/accounts.json")

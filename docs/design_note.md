@@ -1,4 +1,4 @@
-# Zycus AI Engineer Assessment — Architecture & System Design Note
+# DeskMind — Architecture & System Design Note
 
 ## 1. System Overview
 This project implements an enterprise-grade AI product-support system integrating deterministic logic with LLM inference. Built in Python 3.10, the pipeline consumes JSON ticket and account datasets, indexes Markdown product knowledge bases, and queries Groq's `llama-3.3-70b-versatile` endpoint. Deterministic pre- and post-processing bound LLM behavior: candidate context is fetched via TF-IDF cosine similarity, outputs are validated against strict Pydantic schemas in JSON Object mode, ticket routing is enforced through precedence rules, and account health signals are computed deterministically before narrative synthesis.

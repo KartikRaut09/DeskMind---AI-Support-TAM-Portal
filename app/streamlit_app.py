@@ -17,7 +17,7 @@ from app.schemas import AccountHealthLLMResult, AccountRisk, TriageLLMResult
 from app.triage import triage_ticket
 
 st.set_page_config(
-    page_title="Zycus AI Support & TAM Portal",
+    page_title="DeskMind | AI Support & TAM Portal",
     page_icon="🛡️",
     layout="wide",
 )
@@ -73,7 +73,7 @@ def _mock_task2_llm(_prompt):
 
 
 def main():
-    st.title("🛡️ Zycus AI Product Support & TAM Portal")
+    st.title("🛡️ DeskMind — AI Support & TAM Portal")
     st.caption("Automated Ticket Triage, Knowledge-Base Grounding & Executive Account Health Intelligence")
 
     # Load data

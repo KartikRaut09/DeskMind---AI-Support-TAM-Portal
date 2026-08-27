@@ -1,1 +1,1 @@
-"""Zycus support assignment application package."""
+"""DeskMind application package."""
