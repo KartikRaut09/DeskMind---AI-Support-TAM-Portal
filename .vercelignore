@@ -1,0 +1,9 @@
+app/
+data/
+eval/
+knowledge-base/
+prompts/
+tests/
+docs/
+requirements.txt
+DATA_SCHEMA.md
