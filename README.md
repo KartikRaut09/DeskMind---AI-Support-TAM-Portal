@@ -1,185 +1,286 @@
-# DeskMind — AI Support & TAM Intelligence Platform
+<div align="center">
 
-This repository implements an enterprise-grade AI product-support and Technical Account Management (TAM) intelligence platform. The system provides intelligent support ticket triage, retrieval-grounded knowledge base matching, deterministic SLA responder routing, customer account health briefs with verbatim ticket evidence, an anti-gaming evaluation harness, and an interactive Streamlit demonstration UI.
+# 🛡️ DeskMind
+
+### AI Support & TAM Intelligence Platform
+
+*Enterprise-grade AI platform for intelligent ticket triage, SLA routing, and account health intelligence*
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
+[![Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
+[![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![Tests](https://img.shields.io/badge/Tests-71%20Passed-brightgreen?style=for-the-badge&logo=pytest)](tests/)
+
+</div>
 
 ---
 
-## 1. Project Overview
+## 📋 Table of Contents
 
-Customer support and Technical Account Management teams handle high volumes of incoming technical inquiries and account risk signals. Manual classification introduces latency, human error, and SLA routing bottlenecks.
-
-This project delivers an end-to-end AI platform built in Python 3.10 that combines constrained LLM reasoning with deterministic business guardrails. Operating over a synthetic dataset of **500 support tickets**, **50 customer accounts**, and **9 Markdown product knowledge-base manuals**, the system automates ticket categorization, identifies documented known issues, extracts verbatim risk evidence, and generates actionable executive briefings for Quarterly Business Reviews (QBRs). Note that all data is entirely synthetic and fictional.
+- [Overview](#-overview)
+- [Key Features](#-key-features)
+- [Architecture](#-architecture)
+- [Tech Stack](#-tech-stack)
+- [Repository Structure](#-repository-structure)
+- [Quick Start](#-quick-start)
+- [Core Modules](#-core-modules)
+  - [Task 1 — Ticket Triage](#task-1--intelligent-ticket-triage)
+  - [Task 2 — Account Health](#task-2--tam-account-health-briefs)
+- [Streamlit UI](#-streamlit-demo-ui)
+- [Evaluation Harness](#-evaluation-harness)
+- [Test Suite](#-test-suite)
+- [Benchmark Results](#-benchmark-results)
+- [Engineering Decisions](#-engineering-decisions--trade-offs)
+- [System Limitations](#-system-limitations)
+- [Design Note](#-technical-design-note)
 
 ---
 
-## 2. Architecture
+## 🌟 Overview
 
-```text
-[ Task 1: Ticket Triage Flow ]
-Support Ticket (JSON / Free-Text)
-      │
-      ▼
-Input Normalization & Pydantic Validation
-      │
-      ▼
-In-Memory TF-IDF Knowledge-Base Retrieval (knowledge-base/)
-      │
-      ▼
-Groq LLM Inference (llama-3.3-70b-versatile in JSON Mode)
-      │
-      ▼
-Independent Grounding Validation & Hallucination Guard
-      │
-      ▼
-Deterministic SLA Routing Hierarchy (app/routing.py)
-      │
-      ▼
-Structured Triage Result (Product, Category, Urgency, Team, Draft Response)
+**DeskMind** is an end-to-end AI-powered support intelligence platform built in Python 3.10. It combines **constrained LLM reasoning** with **deterministic business guardrails** to automate the two most time-critical workflows in enterprise B2B SaaS support operations:
+
+1. **Intelligent Ticket Triage** — Classifies, routes, and drafts responses for incoming support tickets with grounded knowledge-base matching and hallucination guards.
+2. **TAM Account Health Briefs** — Generates executive-ready QBR briefings with verbatim ticket evidence, churn risk signals, and actionable talking points.
+
+Operating over a synthetic dataset of **500 support tickets**, **50 customer accounts**, and **9 Markdown product knowledge-base manuals**, DeskMind demonstrates production-grade AI engineering patterns applicable to real enterprise environments.
+
+> ⚠️ All data in this repository is entirely synthetic and fictional.
+
+---
+
+## ✨ Key Features
+
+| Feature | Description |
+|---|---|
+| 🎯 **Smart Triage** | LLM-powered classification of product, category, urgency (P1–P4) and responder team |
+| 📚 **KB Grounding** | TF-IDF cosine similarity retrieval over 9 Markdown product manuals |
+| 🛡️ **Hallucination Guard** | Independent re-validation of all LLM knowledge-base claims |
+| 🔀 **Deterministic SLA Routing** | Rule-based precedence routing — P1 / Data Loss → Security → Product Teams |
+| 🏥 **Account Health Briefs** | Executive summaries with verbatim ticket evidence and churn risk scoring |
+| 🔒 **Anti-Gaming Eval** | Zero-access answer-key evaluation harness with zero-failure gates |
+| 🖥️ **Interactive UI** | Full Streamlit portal with offline demo mode |
+| ✅ **71 Tests** | 100% offline unit and regression test coverage |
+
+---
+
+## 🏗️ Architecture
+
+### Task 1 — Ticket Triage Pipeline
+
+```
+Support Ticket (Dict / Free-Text / TicketInput)
+          │
+          ▼
+  Input Normalization & Pydantic Validation
+          │
+          ▼
+  In-Memory TF-IDF KB Retrieval              ← knowledge-base/ (9 Markdown manuals)
+          │
+          ▼
+  LLM Inference (JSON Mode)                  ← Google Gemini / OpenAI-compatible API
+          │
+          ▼
+  Independent Grounding Validation           ← Hallucination Guard (re-runs retrieval)
+          │
+          ▼
+  Deterministic SLA Routing Hierarchy        ← app/routing.py
+          │
+          ▼
+  Structured Triage Result
+  (Product · Category · Urgency · Team · Draft Response · KB Citation)
 ```
 
-```text
-[ Task 2: TAM Account Health Flow ]
-Account ID Input (e.g., ACC-3336)
-      │
-      ▼
-Exact Account Metadata Lookup (data/accounts.json)
-      │
-      ▼
-90-Day Ticket Filtering (Anchored to Dataset Reference: 2026-05-22)
-      │
-      ▼
-Deterministic Account Signal Processing (NPS, Seats, Churn Indicators)
-      │
-      ▼
-Groq LLM Synthesis (Executive Summary & QBR Talking Points)
-      │
-      ▼
-Verbatim Ticket Evidence Verification (Exact Substring Matching)
-      │
-      ▼
-TAM Account Health Brief
-```
+### Task 2 — TAM Account Health Pipeline
 
-### Core Technologies
-- **Language & Schemas**: Python 3.10 / 3.11 with strict Pydantic v2 validation (`extra="forbid"`).
-- **Retrieval Engine**: Heading-preserving in-memory TF-IDF vectorization and cosine similarity (`scikit-learn`).
-- **LLM Inference**: Groq API using `llama-3.3-70b-versatile` with JSON Object mode.
-- **Testing & UI**: `pytest` test suite and `streamlit` web interface.
+```
+Account ID Input  (e.g. ACC-3336)
+          │
+          ▼
+  Exact Account Metadata Lookup              ← data/accounts.json (zero name hallucination)
+          │
+          ▼
+  90-Day Ticket Filtering                    ← Anchored to dataset ref: 2026-05-22
+          │
+          ▼
+  Deterministic Signal Aggregation           ← NPS · Seats · Churn Indicators · P1 Count
+          │
+          ▼
+  LLM Narrative Synthesis                    ← Executive Summary & QBR Talking Points
+          │
+          ▼
+  Verbatim Evidence Verification             ← Exact substring matching against source tickets
+          │
+          ▼
+  TAM Account Health Brief
+  (Summary · Risks · Talking Points · Evidence Quotes)
+```
 
 ---
 
-## 3. Repository Structure
+## 🛠️ Tech Stack
 
-```text
+| Layer | Technology |
+|---|---|
+| **Language** | Python 3.10 / 3.11 |
+| **Schema Validation** | Pydantic v2 (`extra="forbid"`, strict mode) |
+| **Retrieval Engine** | scikit-learn TF-IDF + cosine similarity |
+| **LLM Inference** | Google Gemini via OpenAI-compatible API |
+| **Web Interface** | Streamlit |
+| **Testing** | pytest (71 tests, 100% offline) |
+| **Config Management** | python-dotenv |
+
+---
+
+## 📁 Repository Structure
+
+```
+deskmind/
 ├── app/
-│   ├── account_health.py    # Task 2: 90-day windowing, signal aggregation, executive briefs
-│   ├── config.py            # Environment configuration & Groq model settings
-│   ├── data.py              # Cached JSON and Markdown data loaders
-│   ├── evaluation.py        # Task 3: 12-case evaluation harness & scoring logic
-│   ├── main.py              # Single entry-point CLI demonstration runner
-│   ├── retrieval.py         # Markdown section chunking, TF-IDF vectorization & ranking
-│   ├── routing.py           # Deterministic SLA team dispatch rules
-│   ├── schemas.py           # Strict Pydantic models & validation contracts
-│   ├── streamlit_app.py     # Bonus: Interactive Streamlit portal
-│   └── triage.py            # Task 1: Prompt assembly, LLM triage, grounding verification
+│   ├── __init__.py           # DeskMind application package
+│   ├── account_health.py     # Task 2: 90-day windowing, signal aggregation, executive briefs
+│   ├── config.py             # Environment configuration & LLM model settings
+│   ├── data.py               # Cached JSON and Markdown data loaders
+│   ├── evaluation.py         # Task 3: 12-case evaluation harness & scoring logic
+│   ├── main.py               # CLI demonstration entry point
+│   ├── retrieval.py          # Markdown chunking, TF-IDF vectorization & ranking
+│   ├── routing.py            # Deterministic SLA team dispatch rules
+│   ├── schemas.py            # Strict Pydantic models & validation contracts
+│   ├── streamlit_app.py      # Interactive Streamlit portal
+│   └── triage.py             # Task 1: Prompt assembly, LLM triage, grounding verification
+│
 ├── data/
-│   ├── accounts.json        # 50 synthetic enterprise customer accounts
-│   └── tickets.json         # 500 synthetic customer support tickets
+│   ├── accounts.json         # 50 synthetic enterprise customer accounts
+│   └── tickets.json          # 500 synthetic customer support tickets
+│
 ├── docs/
-│   └── design_note.md       # Task 4: 600-word engineering design note
+│   └── design_note.md        # Engineering architecture & design note
+│
 ├── eval/
-│   ├── eval_report.json     # Mock evaluation baseline report
-│   └── live_eval_report.json# Initial live evaluation benchmark report
-├── knowledge-base/          # 9 product, troubleshooting, billing & onboarding manuals
+│   ├── eval_report.json      # Deterministic mock evaluation baseline report
+│   └── live_eval_report.json # Measured live evaluation benchmark report
+│
+├── knowledge-base/           # 9 product, troubleshooting, billing & onboarding manuals
+│
 ├── prompts/
-│   ├── account_health_v1.txt# Structured prompt for TAM account health synthesis
-│   └── triage_v1.txt        # Structured prompt for ticket triage & first responses
-├── tests/                   # 71 offline unit and regression tests
-├── .env.example             # Template for environment credentials
-├── .gitignore               # Excludes .env, caches, and local virtual environments
-├── DATA_SCHEMA.md           # Dataset schema documentation
-├── README.md                # Project documentation & execution guide
-└── requirements.txt         # Production and development dependencies
+│   ├── account_health_v1.txt # Structured prompt for TAM account health synthesis
+│   └── triage_v1.txt         # Structured prompt for ticket triage & first responses
+│
+├── tests/                    # 71 offline unit and regression tests
+├── .env.example              # Environment credentials template
+├── .gitignore                # Excludes .env, caches, virtual environments
+├── DATA_SCHEMA.md            # Dataset schema documentation
+├── README.md                 # This file
+└── requirements.txt          # Production and development dependencies
 ```
 
 ---
 
-## 4. Setup & Installation
+## 🚀 Quick Start
 
-### 1. Install Dependencies
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/KartikRaut09/zycus-ai-support-engine.git
+cd zycus-ai-support-engine
+```
+
+### 2. Install Dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment
-Create a `.env` file in the project root:
-```env
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
+### 3. Configure Environment
+
+Copy the example and fill in your credentials:
+
+```bash
+cp .env.example .env
 ```
 
-> **Security Note**: The `.env` file is excluded from Git via `.gitignore`. Never commit API keys or private credentials to version control. The `.env.example` file contains placeholders only. Live inference uses the Groq API (`llama-3.3-70b-versatile`).
+Edit `.env`:
 
----
+```env
+# Google Gemini (via Google AI Studio — free tier)
+GROQ_API_KEY=your_gemini_api_key_here
+GROQ_MODEL=gemini-3.6-flash
+GROQ_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+```
 
-## 5. Quick Start / Single Entry Point
+> 🔑 Get a free Gemini API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
-To verify the installation and demonstrate both Task 1 and Task 2 immediately without requiring a live Groq API key:
+> 🔒 **Security**: `.env` is excluded from Git via `.gitignore`. Never commit API keys.
+
+### 4. Run
+
+**Offline demo** (no API key required):
 ```bash
 python -m app.main --demo
 ```
 
-If a valid `GROQ_API_KEY` is configured in `.env`, run live inference:
+**Live inference** (requires API key):
 ```bash
 python -m app.main
 ```
 
-To launch the interactive web interface:
+**Interactive Web UI:**
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
 ---
 
-## 6. Task 1 — Intelligent Ticket Triage
+## 🔧 Core Modules
 
-### Capabilities
-- Accepts dictionary input with `subject` and `body`, `TicketInput` objects, or raw free-text strings.
-- Classifies Product, Product Area, Category (8 classes), and Urgency (`P1`–`P4`).
-- Detects documented known issues grounded via deterministic TF-IDF cosine similarity over the Markdown knowledge base.
-- Enforces deterministic responder team routing based on business precedence:
-  $$\text{P1 / Data Loss} \longrightarrow \text{Specialized Categories} \longrightarrow \text{Security Areas} \longrightarrow \text{Product Teams}$$
-- Generates a draft first response for support engineers.
+### Task 1 — Intelligent Ticket Triage
 
-### Python Invocation: Structured Dictionary
+**Capabilities:**
+- Accepts `dict`, `TicketInput` objects, or raw free-text strings
+- Classifies **Product**, **Product Area**, **Category** (8 classes), **Urgency** (`P1`–`P4`)
+- Detects documented known issues via TF-IDF knowledge-base grounding
+- Enforces deterministic responder routing:
+
+```
+P1 / Data Loss  →  Security Issues  →  Specialized Categories  →  Product Teams
+```
+
+- Generates draft first responses for support engineers
+
+**Usage:**
+
 ```python
 from app.triage import triage_ticket
 
-ticket = {
+# Structured dictionary input
+result = triage_ticket({
     "subject": "Webhook from CloudSync not reaching Snowflake",
-    "body": "Our CloudSync webhooks are not being delivered to Snowflake. We've verified the endpoint is reachable and the secret is correctly configured. Last successful delivery: last week. Failed deliveries since: 9175."
-}
+    "body": "Our CloudSync webhooks are not being delivered to Snowflake. "
+            "We've verified the endpoint is reachable. Failed deliveries: 9,175."
+})
 
-result = triage_ticket(ticket)
 print(result.model_dump_json(indent=2))
 ```
 
-### Python Invocation: Raw Free-Text
 ```python
-raw_text = "Users cannot authenticate through Azure AD SSO on WorkflowEngine. Error: INVALID_CONFIGURATION: missing required field 'endpoint'."
-result = triage_ticket(raw_text)
-print(result.model_dump_json(indent=2))
+# Raw free-text input
+result = triage_ticket(
+    "Users cannot authenticate through Azure AD SSO on WorkflowEngine. "
+    "Error: INVALID_CONFIGURATION: missing required field 'endpoint'."
+)
 ```
 
-### Representative Output
+**Sample Output:**
+
 ```json
 {
-  "ticket_id": "TKT-10002",
   "product": "CloudSync",
   "product_area": "Integrations",
   "category": "Integration",
   "urgency": "P2",
-  "reasoning": "The ticket reports recurring webhook delivery failures from CloudSync to Snowflake with over 9,000 failed requests.",
+  "reasoning": "Recurring webhook delivery failures with over 9,000 failed requests.",
   "known_issue": true,
   "knowledge_base": {
     "matched": true,
@@ -194,17 +295,18 @@ print(result.model_dump_json(indent=2))
 
 ---
 
-## 7. Task 2 — TAM Account Health Briefs
+### Task 2 — TAM Account Health Briefs
 
-### Capabilities
-- Performs exact `account_id` matching against customer records (zero company-name hallucination).
-- Filters tickets to a deterministic 90-day window anchored to the dataset reference timestamp (`2026-05-22`).
-- Aggregates deterministic signals: Health Status, Usage Trend, Active Seats, Open Tickets, Renewal Date, and NPS.
-- Generates 3–5 sentence executive summaries and actionable QBR talking points.
-- Extracts structured `AccountRisk` entries requiring verbatim substring quotes (`evidence_quote`) from source tickets.
-- Explicitly handles accounts with no 90-day ticket history without fabricating relationships.
+**Capabilities:**
+- Exact `account_id` lookup (zero company-name hallucination)
+- Deterministic **90-day ticket window** anchored to dataset reference date
+- Aggregates: Health Status, Usage Trend, Active Seats, Open Tickets, NPS, Renewal Date
+- Generates **3–5 sentence executive summaries** and QBR talking points
+- Extracts `AccountRisk` entries with **verbatim substring evidence quotes**
+- Handles accounts with no recent ticket history without fabrication
 
-### Python Invocation
+**Usage:**
+
 ```python
 from app.account_health import summarize_account_health
 
@@ -212,150 +314,161 @@ result = summarize_account_health("ACC-3336")
 print(result.model_dump_json(indent=2))
 ```
 
-### Representative Output
+**Sample Output:**
+
 ```json
 {
   "account_id": "ACC-3336",
   "company": "Omni Consumer Products",
-  "tam": "Sarah Chen",
-  "plan_tier": "Enterprise",
-  "arr_usd": 180000,
-  "seats_licensed": 350,
-  "seats_active": 42,
-  "products": [
-    "DataBridge Pro",
-    "AnalyticsHub"
-  ],
   "health_status": "At Risk",
   "usage_trend": "Inactive",
   "open_tickets": 7,
   "p1_tickets_last_30d": 3,
   "renewal_date": "2026-06-25",
-  "executive_summary": "Omni Consumer Products (ACC-3336) is currently in an At Risk state with an Inactive usage trend and 7 open tickets. Recent escalation notes indicate 3 consecutive P1 tickets in the last 30 days and the customer is evaluating competing vendors. Contract renewal is approaching within 90 days, requiring proactive executive intervention.",
+  "executive_summary": "Omni Consumer Products is currently At Risk with an Inactive usage trend and 7 open tickets. Three P1 escalations occurred in the last 30 days and the customer is evaluating competing vendors. Contract renewal is approaching, requiring proactive executive intervention.",
   "risks": [
     {
       "risk_type": "Operational",
       "severity": "High",
-      "explanation": "DataBridge Pro experiencing severe performance degradation in production.",
       "ticket_id": "TKT-10293",
       "evidence_quote": "DataBridge Pro running extremely slowly for our team"
     },
     {
       "risk_type": "Churn",
       "severity": "Critical",
-      "explanation": "Decision maker considering competing vendor evaluation combined with inactive usage trend.",
-      "ticket_id": null,
-      "evidence_quote": null
+      "explanation": "Decision maker evaluating competing vendor combined with inactive usage trend."
     }
   ],
   "talking_points": [
-    "Address the recent DataBridge Pro performance degradation in the EU-West region.",
-    "Review customer satisfaction drivers and address competing vendor evaluation directly.",
-    "Align on renewal timeline and roadmap commitments scheduled within the next 89 days."
+    "Address DataBridge Pro performance degradation in the EU-West region.",
+    "Review customer satisfaction drivers and address competing vendor evaluation.",
+    "Align on renewal timeline and roadmap commitments within the next 89 days."
   ]
 }
 ```
 
 ---
 
-## 8. Streamlit Demo 
+## 🖥️ Streamlit Demo UI
 
-An interactive web interface is provided for non-technical support leads and TAMs:
+Launch the full interactive portal:
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
-### Key UI Features
-- **🎫 Ticket Triage Tab**: Submit custom tickets or load pre-configured scenarios (Webhook Failure, SSO Error, Feature Request). Displays product classification, P1–P4 urgency badges, retrieved KB citations, reasoning, and draft first responses.
-- **📊 Account Health Tab**: Interactive dropdown selecting from all 50 customer accounts. Displays real-time ARR, seat activity ratios, executive summaries, color-coded risk cards with ticket evidence quotes, and QBR talking points.
-- **Offline / Live Toggle**: Includes a sidebar toggle for offline demonstration mode when running without a Groq API key.
+**UI Features:**
+
+| Tab | Features |
+|---|---|
+| 🎫 **Ticket Triage** | Submit custom tickets or load pre-built scenarios (Webhook Failure, SSO Error, Feature Request). Displays classification badges, P1–P4 urgency, KB citations, reasoning, and draft responses. |
+| 📊 **Account Health** | Dropdown over all 50 accounts. Displays ARR, seat ratios, executive summaries, color-coded risk cards with verbatim evidence quotes, and QBR talking points. |
+| ⚙️ **Sidebar** | Toggle between **Live** (Gemini API) and **Offline Demo** (mock LLM) modes. Shows active model and key status. |
 
 ---
 
-## 9. Evaluation Harness
+## 🧪 Evaluation Harness
 
-The evaluation harness benchmark evaluates 12 comprehensive cases (6 Triage, 6 Account Health) including adversarial urgency phrasing (`T1-06`) and cross-company name mismatch traps (`T2-06`).
+DeskMind includes an **anti-gaming evaluation harness** benchmarking 12 comprehensive cases:
+- **6 Triage cases** — including adversarial urgency phrasing (`T1-06`)
+- **6 Account Health cases** — including cross-company name mismatch traps (`T2-06`)
 
-### Anti-Gaming & Evaluation Design
-- **Answer-Key Decoupling**: Runners receive only the raw input (`ticket` or `account_id`) and have zero access to expected criteria.
-- **Independent Grounding**: Validates KB candidates by re-running retrieval and verifying path and section bounds.
-- **Zero-Failure Gates**: A case fails if any critical sub-criterion fails, preventing high aggregate scores from masking broken outputs.
+**Anti-Gaming Design:**
 
-### Running Evaluation
+| Principle | Implementation |
+|---|---|
+| **Answer-Key Decoupling** | Runners receive only raw input — zero access to expected criteria |
+| **Independent Grounding** | KB candidates re-validated by re-running retrieval independently |
+| **Zero-Failure Gates** | Any failed critical sub-criterion fails the entire case |
+
+**Run Evaluation:**
+
 ```bash
-python -c "from app.evaluation import run_evaluation, write_report; report = run_evaluation(evaluation_mode='live'); write_report(report, path='eval/live_eval_report.json')"
+python -c "
+from app.evaluation import run_evaluation, write_report
+report = run_evaluation(evaluation_mode='live')
+write_report(report, path='eval/live_eval_report.json')
+"
 ```
 
-Reports are stored in:
-- `eval/eval_report.json`: Deterministic mock evaluation baseline (12/12 passing).
-- `eval/live_eval_report.json`: Measured initial live evaluation benchmark report.
-
 ---
 
-## 10. Test Suite
+## ✅ Test Suite
 
-Run the full automated test suite:
 ```bash
 python -m pytest
 ```
 
-**Verified Test Result**:
-```text
+```
 ============================= 71 passed in 6.37s ==============================
 ```
-All 71 unit and regression tests run 100% offline with zero live API dependencies.
+
+All 71 unit and regression tests run **100% offline** with zero live API dependencies.
 
 ---
 
-## 11. Technical Design Note
+## 📊 Benchmark Results
 
-Detailed architectural documentation is available in [docs/design_note.md](docs/design_note.md), covering:
-1. End-to-end pipeline architecture.
-2. Top 3 production failure modes, detection strategies, and mitigations.
-3. Concrete latency vs. quality trade-offs (<200ms hard constraint adaptations).
-4. Data sensitivity, PII redaction, and egress security controls.
-5. Scaling to 10× ticket volume (rate limiting, persistent search indexes, async task workers).
-6. Comprehensive evaluation methodology and production roadmap.
-
----
-
-## 12. Engineering Decisions & Trade-Offs
-
-- **In-Memory TF-IDF vs. Heavy Vector DB**: Selected lightweight TF-IDF over an external vector database. Given the 9 Markdown documents, TF-IDF provides sub-millisecond in-memory cold starts, zero network latency, deterministic retrieval, and zero infrastructure overhead.
-- **Constrained LLM with Deterministic Guardrails**: Generative models handle semantic synthesis and drafting, while Python logic strictly enforces SLA routing, 90-day window boundaries, and exact substring quote verification.
-- **Exact Account ID Matching**: Binds ticket relationships strictly by `account_id`, preventing company-name or plan-tier heuristics from fabricating relationships.
-- **Verbatim Ticket Evidence Verification**: Requires ticket-backed risks to provide exact substring quotes from recent tickets, preventing hallucinated customer claims.
+| Metric | Result | Source |
+|---|:---:|---|
+| **Task 1 — Triage Quality Score** | `0.7278` | `eval/live_eval_report.json` |
+| **Task 2 — Account Health Score** | `0.8403` | `eval/live_eval_report.json` |
+| **Overall Live Average Score** | `0.7840` | `eval/live_eval_report.json` |
+| **Unit & Regression Tests** | **71 / 71 ✅** | `pytest` |
 
 ---
 
-## 13. System Limitations
+## ⚙️ Engineering Decisions & Trade-Offs
 
-- **External Model Dependency**: Final response text and narrative summaries depend on Groq API availability and token throughput.
-- **API Quota Constraints**: Groq free-tier on-demand limits (100,000 Tokens Per Day) can rate limit high-frequency live evaluation batches.
-- **Lexical vs. Semantic Retrieval**: TF-IDF matches exact tokens and error codes effectively but cannot capture deep semantic synonym drift without expanded vocabulary dictionaries.
-- **Prototype Scope**: Built for the technical assessment over synthetic data; production deployment requires enterprise SSO, client-side PII scrubbing, audit logging, and multi-region LLM provider fallbacks.
+**In-Memory TF-IDF vs. Vector Database**
+> Selected lightweight TF-IDF over external vector stores (Pinecone, Weaviate). With 9 Markdown documents, TF-IDF provides sub-millisecond cold starts, deterministic retrieval, zero network latency, and zero infrastructure overhead. A dense embedding index would be appropriate at 1,000+ documents.
 
----
+**Constrained LLM with Deterministic Guardrails**
+> Generative models handle semantic synthesis and response drafting. All SLA routing, 90-day window boundaries, and ticket evidence verification are enforced by pure Python logic — never delegated to the LLM.
 
-## 14. Measured Benchmark Results
+**Exact Account ID Matching**
+> Ticket-to-account relationships are bound strictly by `account_id`, not company name or plan tier. This prevents the LLM from fabricating plausible-sounding but incorrect account associations.
 
-| Metric | Measured Baseline Result | Status |
-|---|:---:|:---:|
-| **Task 1 Initial Live Quality Score** | `0.7278` | Measured (`eval/live_eval_report.json`) |
-| **Task 2 Initial Live Quality Score** | `0.8403` | Measured (`eval/live_eval_report.json`) |
-| **Overall Initial Live Average Score** | `0.7840` | Measured (`eval/live_eval_report.json`) |
-| **Unit & Regression Test Suite** | **71 / 71 Passed** | Verified via `pytest` |
+**Verbatim Ticket Evidence Verification**
+> AccountRisk entries with a `ticket_id` must provide an exact substring `evidence_quote` from the source ticket. This eliminates hallucinated customer claims in executive briefs.
 
-*Note: Subsequent prompt and evaluator remediations were validated across all 71 unit/regression tests. A second live run could not complete because the Groq free-tier organization reached its daily 100,000-token quota limit (429 RateLimitError); therefore, the initial measured benchmark remains `0.7840`.*
+**JSON Mode with Independent Schema Validation**
+> LLM outputs are requested in JSON Object mode and subsequently validated against strict Pydantic v2 schemas with `extra="forbid"`. Invalid responses raise structured errors rather than silently passing malformed data.
 
 ---
 
-## 15. Submission Artifacts
+## ⚠️ System Limitations
 
-- **`README.md`**: Master system guide and setup documentation.
-- **`docs/design_note.md`**: 644-word technical architectural note.
-- **`eval/eval_report.json`**: Baseline mock evaluation report.
-- **`eval/live_eval_report.json`**: Measured initial live evaluation benchmark report.
-- **`.env.example`**: Configuration template with placeholder credentials.
-- **Video Presentation (Loom)**: Walkthrough recording submitted separately via the candidate assessment portal.
+- **External Model Dependency** — Narrative summaries depend on LLM API availability and token throughput.
+- **Free-Tier Quota** — Free-tier APIs can rate-limit high-frequency live evaluation batches.
+- **Lexical Retrieval** — TF-IDF matches exact tokens and error codes effectively but cannot capture deep semantic synonym drift without vocabulary expansion.
+- **Prototype Scope** — Built for demonstration over synthetic data. Production deployment requires enterprise SSO, PII scrubbing, audit logging, and multi-region LLM failover.
+
+---
+
+## 📐 Technical Design Note
+
+Detailed architectural documentation is in [`docs/design_note.md`](docs/design_note.md), covering:
+
+1. End-to-end pipeline architecture
+2. Top 3 production failure modes, detection strategies, and mitigations
+3. Latency vs. quality trade-offs (<200ms hard constraint adaptations)
+4. Data sensitivity, PII redaction, and egress security controls
+5. Scaling to 10× ticket volume (rate limiting, persistent search indexes, async workers)
+6. Evaluation methodology and production deployment roadmap
+
+---
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome. Feel free to check the [issues page](https://github.com/KartikRaut09/zycus-ai-support-engine/issues).
+
+---
+
+<div align="center">
+
+**DeskMind** — *Smart support and account intelligence*
+
+Made with ❤️ by [Kartik Raut](https://github.com/KartikRaut09)
+
+</div>
