@@ -7,6 +7,7 @@
 *Enterprise-grade AI platform for intelligent ticket triage, SLA routing, and account health intelligence*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Live UI](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563EB?style=for-the-badge&logo=githubpages&logoColor=white)](https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
 [![Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
 [![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev)
@@ -28,7 +29,9 @@
 - [Core Modules](#-core-modules)
   - [Task 1 — Ticket Triage](#task-1--intelligent-ticket-triage)
   - [Task 2 — Account Health](#task-2--tam-account-health-briefs)
-- [Streamlit UI](#-streamlit-demo-ui)
+- [Interactive User Interfaces](#-interactive-user-interfaces)
+  - [1. Standalone Enterprise Web UI](#1-standalone-enterprise-web-ui-github-pages)
+  - [2. Python Streamlit Application](#2-python-streamlit-application)
 - [Evaluation Harness](#-evaluation-harness)
 - [Test Suite](#-test-suite)
 - [Benchmark Results](#-benchmark-results)
@@ -172,6 +175,8 @@ deskmind/
 ├── .env.example              # Environment credentials template
 ├── .gitignore                # Excludes .env, caches, virtual environments
 ├── DATA_SCHEMA.md            # Dataset schema documentation
+├── deskmind_ui.html          # Clean standalone enterprise web UI
+├── index.html                # GitHub Pages / Vercel deployment entry point
 ├── README.md                 # This file
 └── requirements.txt          # Production and development dependencies
 ```
@@ -349,21 +354,39 @@ print(result.model_dump_json(indent=2))
 
 ---
 
-## 🖥️ Streamlit Demo UI
+## 🖥️ Interactive User Interfaces
 
-Launch the full interactive portal:
+DeskMind provides two complementary user interfaces depending on the deployment need:
+
+### 1. Standalone Enterprise Web UI (GitHub Pages / Vercel)
+
+A clean, corporate, high-performance interface with **zero backend dependencies**, designed for instant demonstration and portfolio review without server cold starts or API quotas.
+
+- 🌐 **Live Demo URL**: [kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/](https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/)
+- 📄 **Source Files**: [`index.html`](index.html) / [`deskmind_ui.html`](deskmind_ui.html)
+- 💼 **Design Language**: Calm enterprise B2B SaaS palette (Inter font, slate background `#F8FAFC`, 1px borders `#E2E8F0`, restrained `#2563EB` blue accents).
+
+**Key Capabilities:**
+- **Scenario Loader**: 1-click presets for Webhook Delivery Failures, Azure AD SSO Outages, and Feature Requests.
+- **Classification Strip**: Structured product, area, category, P1–P4 urgency badge, and assigned SLA team.
+- **Grounding Citation**: Direct Markdown KB path citations with interactive copy and confidence scores.
+- **Executive Health Overview**: 4-metric overview (ARR, Active Seats, Open Tickets, Renewal Date) with color-coded health status banners and QBR talking points.
+
+---
+
+### 2. Python Streamlit Application
+
+The full-stack Python portal connecting directly to the live backend algorithms, in-memory TF-IDF index, and Gemini LLM inference.
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
-**UI Features:**
-
-| Tab | Features |
+| Tab | Functionality |
 |---|---|
-| 🎫 **Ticket Triage** | Submit custom tickets or load pre-built scenarios (Webhook Failure, SSO Error, Feature Request). Displays classification badges, P1–P4 urgency, KB citations, reasoning, and draft responses. |
-| 📊 **Account Health** | Dropdown over all 50 accounts. Displays ARR, seat ratios, executive summaries, color-coded risk cards with verbatim evidence quotes, and QBR talking points. |
-| ⚙️ **Sidebar** | Toggle between **Live** (Gemini API) and **Offline Demo** (mock LLM) modes. Shows active model and key status. |
+| 🎫 **Ticket Triage** | Live LLM ticket classification, independent grounding verification, and draft responses. |
+| 📊 **Account Health** | Live signal processing across all 50 synthetic customer accounts with exact substring quote validation. |
+| ⚙️ **Configuration Sidebar** | Real-time model switcher (`gemini-3.6-flash`), API key connectivity status, and offline demo toggle. |
 
 ---
 
