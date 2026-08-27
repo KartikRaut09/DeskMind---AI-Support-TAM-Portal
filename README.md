@@ -183,8 +183,8 @@ deskmind/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/KartikRaut09/zycus-ai-support-engine.git
-cd zycus-ai-support-engine
+git clone https://github.com/KartikRaut09/DeskMind---AI-Support-TAM-Portal.git
+cd DeskMind---AI-Support-TAM-Portal
 ```
 
 ### 2. Install Dependencies
@@ -461,7 +461,7 @@ Detailed architectural documentation is in [`docs/design_note.md`](docs/design_n
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome. Feel free to check the [issues page](https://github.com/KartikRaut09/zycus-ai-support-engine/issues).
+Contributions, issues, and feature requests are welcome. Feel free to check the [issues page](https://github.com/KartikRaut09/DeskMind---AI-Support-TAM-Portal/issues).
 
 ---
 
