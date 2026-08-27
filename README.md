@@ -7,7 +7,7 @@
 *Enterprise-grade AI platform for intelligent ticket triage, SLA routing, and account health intelligence*
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Live UI](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563EB?style=for-the-badge&logo=githubpages&logoColor=white)](https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://desk-mind-ai-support-tam-portal-ezu.vercel.app/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
 [![Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com)
 [![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev)
@@ -358,11 +358,12 @@ print(result.model_dump_json(indent=2))
 
 DeskMind provides two complementary user interfaces depending on the deployment need:
 
-### 1. Standalone Enterprise Web UI (GitHub Pages / Vercel)
+### 1. Standalone Enterprise Web UI (Vercel & GitHub Pages)
 
 A clean, corporate, high-performance interface with **zero backend dependencies**, designed for instant demonstration and portfolio review without server cold starts or API quotas.
 
-- 🌐 **Live Demo URL**: [kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/](https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/)
+- 🌐 **Live Demo (Vercel)**: [https://desk-mind-ai-support-tam-portal-ezu.vercel.app/](https://desk-mind-ai-support-tam-portal-ezu.vercel.app/)
+- 🌐 **Mirror (GitHub Pages)**: [https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/](https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/)
 - 📄 **Source Files**: [`index.html`](index.html) / [`deskmind_ui.html`](deskmind_ui.html)
 - 💼 **Design Language**: Calm enterprise B2B SaaS palette (Inter font, slate background `#F8FAFC`, 1px borders `#E2E8F0`, restrained `#2563EB` blue accents).
 
