@@ -4,8 +4,8 @@ Every line below is backed by a real file or command executed in this repository
 
 | Fact | Value | Command / Proof |
 | --- | --- | --- |
-| Offline automated tests | **TBD** (updated after clean-clone run) | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` (`docs/audits/final-2.md`) |
-| Test coverage (`app/`) | **TBD** (updated after clean-clone run) | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` (`docs/audits/final-2.md`) |
+| Offline automated tests | **100 passed** (0 failed) | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` (`docs/audits/final-2.md`) |
+| Test coverage (`app/`) | **80.77%** (1217 stmts, 234 miss; up from 67% baseline) | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` (`docs/audits/final-2.md`) |
 | Live eval baseline (prior Groq run) | **0.7840** avg (`Task 1: 0.7278`, `Task 2: 0.8403`, 3/12 passed) | `eval/live_eval_report.json` |
 | Offline regression check (**mocked LLM — not live model quality**) | **0.9833** avg (`Task 1: 0.9667`, `Task 2: 1.0000`) | `python scripts/eval_gate.py --run-offline --report eval/offline_eval_report.json` |
 | Retrieval benchmark (124 queries, benchmark-only `intfloat/multilingual-e5-small`) | TF-IDF `R@3 0.7016 / MRR@3 0.5403`; Embeddings `0.6452 / 0.4140`; Hybrid `0.6935 / 0.5511` | `pip install -r requirements-benchmark.txt && python scripts/compare_retrieval.py` (`docs/retrieval_comparison.md`) |

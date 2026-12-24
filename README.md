@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/KartikRaut09/DeskMind---AI-Support-TAM-Portal/actions/workflows/ci.yml/badge.svg)](https://github.com/KartikRaut09/DeskMind---AI-Support-TAM-Portal/actions/workflows/ci.yml)
 [![Live Static Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://desk-mind-ai-support-tam-portal-ezu.vercel.app/)
-[![Tests](https://img.shields.io/badge/Tests-99%20Passed-brightgreen?logo=pytest)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-100%20Passed-brightgreen?logo=pytest)](tests/)
 
 > All tickets, accounts, and knowledge-base manuals in this repository are synthetic.
 
@@ -66,7 +66,7 @@ python -m app.main --demo
 | Live baseline eval (prior Groq run) | **0.7840** avg (`T1: 0.7278`, `T2: 0.8403`, 3/12 passed) | `eval/live_eval_report.json` |
 | Retrieval benchmark (124 queries, benchmark-only `intfloat/multilingual-e5-small`) | TF-IDF `R@3 0.7016 / MRR@3 0.5403`; Embeddings `0.6452 / 0.4140`; Hybrid `0.6935 / 0.5511` | `pip install -r requirements-benchmark.txt && python scripts/compare_retrieval.py` → [`docs/retrieval_comparison.md`](docs/retrieval_comparison.md) |
 | Offline test suite | **100 passed** | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` |
-| Code coverage (`app/`) | **TBD** (updated after clean-clone run) | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` |
+| Code coverage (`app/`) | **80.77%** (1217 stmts, 234 miss) | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` |
 | Offline regression check (**mocked LLM — not live model quality**) | **0.9833** avg (`T1: 0.9667`, `T2: 1.0000`) | `python scripts/eval_gate.py --run-offline --report eval/offline_eval_report.json` |
 | Human review progress (golden set / LLM judge) | **0 / 120** golden labels reviewed; **0 / 20** hand-scored judge samples | `eval/golden/tickets_labeled.jsonl` (no live F1 claimed yet) |
 
