@@ -7,7 +7,7 @@ from app.schemas import AccountHealthLLMResult, AccountRisk, TriageLLMResult
 from app.triage import triage_ticket
 
 
-def _mock_task1_llm(_prompt):
+def mock_task1_llm(_prompt):
     return TriageLLMResult(
         product="CloudSync",
         product_area="Integrations",
@@ -28,7 +28,7 @@ def _mock_task1_llm(_prompt):
     )
 
 
-def _mock_task2_llm(_prompt):
+def mock_task2_llm(_prompt):
     return AccountHealthLLMResult(
         executive_summary=(
             "Omni Consumer Products (ACC-3336) is currently in an At Risk state with an Inactive usage trend "
@@ -91,7 +91,7 @@ def main():
     print(f"Subject          : {sample_ticket['subject']}")
     print(f"Body snippet     : {sample_ticket['body'][:120]}...\n")
 
-    t1_llm = _mock_task1_llm if use_demo else None
+    t1_llm = mock_task1_llm if use_demo else None
     triage_result = triage_ticket(sample_ticket, llm_call=t1_llm)
     print("Triaged Result:")
     print(triage_result.model_dump_json(indent=2))
@@ -107,7 +107,7 @@ def main():
     print(f"Health Status    : {sample_acc.get('health_status')}")
     print(f"Usage Trend      : {sample_acc.get('usage_trend')}\n")
 
-    t2_llm = _mock_task2_llm if use_demo else None
+    t2_llm = mock_task2_llm if use_demo else None
     account_health_result = summarize_account_health(sample_account_id, llm_call=t2_llm)
     print("Account Health Brief:")
     print(account_health_result.model_dump_json(indent=2))

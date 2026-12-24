@@ -5,6 +5,9 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "W"]
 
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
+
 [tool.ruff.lint.per-file-ignores]
 "app/streamlit_app.py" = ["E402"]
 
@@ -19,5 +22,9 @@ source = ["app"]
 show_missing = true
 
 [tool.deptry]
-extend_exclude = ["data", "docs", "eval", "knowledge-base", "prompts"]
+extend_exclude = ["alembic", "data", "docs", "eval", "knowledge-base", "prompts"]
 known_first_party = ["app"]
+
+[tool.deptry.per_rule_ignores]
+# Runtime server, migration CLI, and Postgres driver are invoked outside app/ Python imports.
+DEP002 = ["uvicorn", "alembic", "psycopg2-binary"]

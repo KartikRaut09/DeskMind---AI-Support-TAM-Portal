@@ -131,7 +131,10 @@ Account ID Input  (e.g. ACC-3336)
 | **Schema Validation** | Pydantic v2 (`extra="forbid"`, strict mode) |
 | **Retrieval Engine** | scikit-learn TF-IDF + cosine similarity |
 | **LLM Inference** | Google Gemini via OpenAI-compatible API (`LLM_*` env vars) |
-| **Web Interface** | Streamlit |
+| **API Endpoints** | `POST /triage`, `GET /account-health/{account_id}`, `GET /health` (optional `?demo=true` for mock LLM) |
+| **API Service** | FastAPI + Uvicorn (`POST /triage`, `GET /account-health/{account_id}`, `GET /health`) |
+| **Database** | SQLAlchemy 2.0 + Alembic (PostgreSQL in Docker Compose, SQLite for local/tests) |
+| **Web Interface** | Streamlit (calls FastAPI via `httpx`) |
 | **Testing** | pytest (71 tests, 100% offline) |
 | **Config Management** | python-dotenv |
 
@@ -220,19 +223,30 @@ LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 
 ### 4. Run
 
-**Offline demo** (no API key required):
+**Start the API service (local SQLite):**
+```bash
+alembic upgrade head
+uvicorn app.api.main:app --reload
+```
+
+**Start the API + PostgreSQL stack with Docker Compose:**
+```bash
+docker compose up --build
+```
+
+**Interactive Streamlit UI** (calls the API at `API_BASE_URL`):
+```bash
+streamlit run app/streamlit_app.py
+```
+
+**Offline CLI demo** (no API key required):
 ```bash
 python -m app.main --demo
 ```
 
-**Live inference** (requires API key):
+**Live CLI inference** (requires API key):
 ```bash
 python -m app.main
-```
-
-**Interactive Web UI:**
-```bash
-streamlit run app/streamlit_app.py
 ```
 
 ---
