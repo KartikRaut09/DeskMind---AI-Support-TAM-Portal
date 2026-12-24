@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: deskmind-config
+data:
+  LLM_MODEL: "gemini-3.6-flash"
+  LLM_BASE_URL: "https://generativelanguage.googleapis.com/v1beta/openai/"
+  DATABASE_URL: "sqlite:///./deskmind.db"

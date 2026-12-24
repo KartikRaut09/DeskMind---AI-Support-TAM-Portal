@@ -38,6 +38,9 @@ class OptionalRedisCache:
             self.misses += 1
             return None
         self.hits += 1
+        from app.observability import CACHE_HITS
+
+        CACHE_HITS.inc()
         return json.loads(raw)
 
     def set_json(self, prefix: str, payload: str, value) -> None:

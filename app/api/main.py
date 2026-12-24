@@ -1,4 +1,8 @@
-from fastapi import Depends, FastAPI, HTTPException, Query
+import time
+import uuid
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -7,10 +11,43 @@ from app.db.models import AccountBriefRecord, HumanReviewRecord, TicketRecord, T
 from app.db.session import get_db
 from app.graph import accounts_affected_by_product, kb_sections_for_product
 from app.main import mock_task1_llm, mock_task2_llm
+from app.observability import (
+    HTTP_LATENCY,
+    HTTP_REQUESTS,
+    LLM_ERRORS,
+    configure_json_logging,
+    request_id_var,
+)
 from app.schemas import AccountHealthResult, TicketInput, TriageResult
 from app.workflow import run_triage_workflow
 
+logger = configure_json_logging()
 app = FastAPI(title="DeskMind API", version="2.0.0")
+
+
+@app.middleware("http")
+async def observability_middleware(request: Request, call_next):
+    req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    token = request_id_var.set(req_id)
+    start = time.perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = req_id
+        return response
+    finally:
+        elapsed = time.perf_counter() - start
+        path = request.url.path
+        HTTP_REQUESTS.labels(method=request.method, path=path, status=str(status_code)).inc()
+        HTTP_LATENCY.labels(method=request.method, path=path).observe(elapsed)
+        logger.info("%s %s status=%s duration_ms=%.2f", request.method, path, status_code, elapsed * 1000)
+        request_id_var.reset(token)
+
+
+@app.get("/metrics")
+def metrics():
+    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/health")
@@ -29,7 +66,11 @@ def triage(
     db: Session = Depends(get_db),
 ):
     llm_call = mock_task1_llm if demo else None
-    workflow_out = run_triage_workflow(payload, llm_call=llm_call)
+    try:
+        workflow_out = run_triage_workflow(payload, llm_call=llm_call)
+    except Exception as exc:
+        LLM_ERRORS.labels(task="triage").inc()
+        raise HTTPException(status_code=502, detail=f"triage failed: {exc}") from exc
     result: TriageResult = workflow_out["result"]
 
     ticket_row = TicketRecord(
@@ -76,6 +117,9 @@ def account_health(
         if "Account not found" in str(exc):
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        LLM_ERRORS.labels(task="account_health").inc()
+        raise HTTPException(status_code=502, detail=f"account health failed: {exc}") from exc
 
     brief_row = AccountBriefRecord(
         account_id=result.account_id,
