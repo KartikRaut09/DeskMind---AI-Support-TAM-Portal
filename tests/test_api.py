@@ -50,7 +50,7 @@ def client(db_session_factory):
 def test_alembic_migration_creates_expected_tables(db_session_factory):
     _, engine = db_session_factory
     tables = set(inspect(engine).get_table_names())
-    assert {"tickets", "triage_results", "account_briefs"}.issubset(tables)
+    assert {"tickets", "triage_results", "account_briefs", "eval_runs"}.issubset(tables)
 
 
 def test_health_ok(client):
