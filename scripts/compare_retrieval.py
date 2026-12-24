@@ -1,4 +1,7 @@
-"""Benchmark TF-IDF vs dense embeddings vs hybrid retrieval on real DeskMind data (offline)."""
+"""Benchmark TF-IDF vs dense embeddings vs hybrid retrieval on real DeskMind data (offline).
+
+Optional benchmark-only script: requires `sentence-transformers` (not in requirements.txt or API runtime).
+"""
 
 import sys
 from pathlib import Path

@@ -52,15 +52,22 @@ streamlit run app/streamlit_app.py
 python -m app.main --demo
 ```
 
+## Decisions & Trade-offs
+
+- **TF-IDF kept over embeddings/hybrid:** On 124 offline queries with `intfloat/multilingual-e5-small`, hybrid edged TF-IDF by `+0.0108` MRR@3 (`0.5511` vs `0.5403`) while scoring lower on Recall@3 (`0.6935` vs `0.7016`). Keeping TF-IDF avoids ~2 GB of PyTorch/`sentence-transformers` runtime overhead (`sentence-transformers` is benchmark-only and excluded from `requirements.txt`).
+- **Plain-Python guardrails, not LLM self-checks:** Pydantic schema validation (`extra="forbid"`), KB match checks (`KNOWN_ISSUE_MIN_SCORE = 0.20`), SLA routing precedence, and verbatim quote matching run deterministically in Python so policy cannot be prompt-injected or hallucinated.
+- **Human-review queue over silent low-confidence output:** Failed KB grounding and `P1` escalations persist to `human_review_queue` via LangGraph's `review_gate` node.
+- **App Runner over ECS Fargate:** Terraform targets App Runner + `db.t4g.micro` RDS to avoid the fixed ~$16–$22/month Application Load Balancer cost of ECS Fargate.
+
 ## Measured Results
 
 | Metric | Value | Source Command / File |
 | --- | --- | --- |
+| Live baseline eval (prior Groq run) | **0.7840** avg (`T1: 0.7278`, `T2: 0.8403`, 3/12 passed) | `eval/live_eval_report.json` |
+| Retrieval benchmark (124 queries, benchmark-only `intfloat/multilingual-e5-small`) | TF-IDF `R@3 0.7016 / MRR@3 0.5403`; Embeddings `0.6452 / 0.4140`; Hybrid `0.6935 / 0.5511` | `python scripts/compare_retrieval.py` → [`docs/retrieval_comparison.md`](docs/retrieval_comparison.md) |
 | Offline test suite | **99 passed** | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` |
 | Code coverage (`app/`) | **80.58%** (1205 stmts, 234 miss) | `pytest --cov=app --cov-report=term-missing --cov-fail-under=68` |
-| Live baseline eval (prior Groq run) | **0.7840** avg (`T1: 0.7278`, `T2: 0.8403`, 3/12 passed) | `eval/live_eval_report.json` |
-| Offline eval gate | **0.9833** avg (`T1: 0.9667`, `T2: 1.0000`) | `python scripts/eval_gate.py --run-offline --report eval/offline_eval_report.json` |
-| Retrieval benchmark (124 queries, `intfloat/multilingual-e5-small`) | TF-IDF `R@3 0.7016 / MRR@3 0.5403`; Embeddings `0.6452 / 0.4140`; Hybrid `0.6935 / 0.5511` | `python scripts/compare_retrieval.py` → [`docs/retrieval_comparison.md`](docs/retrieval_comparison.md) |
+| Offline pipeline sanity check (**not** model quality; mocked LLM) | **0.9833** avg (`T1: 0.9667`, `T2: 1.0000`) | `python scripts/eval_gate.py --run-offline --report eval/offline_eval_report.json` |
 
 ## Verification & Local CI Gate
 
