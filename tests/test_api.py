@@ -50,7 +50,7 @@ def client(db_session_factory):
 def test_alembic_migration_creates_expected_tables(db_session_factory):
     _, engine = db_session_factory
     tables = set(inspect(engine).get_table_names())
-    assert {"tickets", "triage_results", "account_briefs", "eval_runs"}.issubset(tables)
+    assert {"tickets", "triage_results", "account_briefs", "eval_runs", "human_review_queue"}.issubset(tables)
 
 
 def test_health_ok(client):
@@ -191,3 +191,43 @@ def test_get_account_health_missing_account_returns_404(client):
     response = client.get("/account-health/ACC-DOES-NOT-EXIST", params={"demo": True})
     assert response.status_code == 404
     assert "Account not found" in response.json()["detail"]
+
+
+def test_graph_product_endpoint(client):
+    ok = client.get("/graph/product/CloudSync")
+    assert ok.status_code == 200
+    body = ok.json()
+    assert body["product"] == "CloudSync"
+    assert len(body["affected_accounts"]) > 0
+    assert any(sec["path"] == "products/cloudsync.md" for sec in body["kb_sections"])
+
+    missing = client.get("/graph/product/NonExistentProduct")
+    assert missing.status_code == 404
+
+
+def test_post_triage_enqueues_human_review_on_p1(client, db_session_factory, monkeypatch):
+    from app.db.models import HumanReviewRecord
+
+    testing_session, _ = db_session_factory
+
+    def p1_llm(_prompt):
+        return {
+            "product": "CloudSync",
+            "product_area": "Integrations",
+            "category": "Data Loss",
+            "urgency": "P1",
+            "reasoning": "Critical outage causing data loss.",
+            "known_issue": False,
+            "knowledge_base": {"matched": False, "path": None, "section": None, "score": None},
+            "first_response": "Escalating immediately to Critical Support.",
+        }
+
+    monkeypatch.setattr("app.triage._call_openai", p1_llm)
+    response = client.post("/triage", json={"subject": "Production data loss", "body": "All records missing."})
+    assert response.status_code == 200
+    assert response.json()["recommended_team"] == "Critical Support"
+
+    with testing_session() as db:
+        rows = db.query(HumanReviewRecord).all()
+        assert len(rows) == 1
+        assert "p1_escalation" in rows[0].reason

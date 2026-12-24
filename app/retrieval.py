@@ -70,9 +70,17 @@ def build_kb_index(documents=None):
     return chunks, vectorizer, matrix
 
 
-def retrieve_kb(query, top_k=3):
+def retrieve_kb(query, top_k=3, cache_client=None):
     if not query or not query.strip() or top_k <= 0:
         return []
+
+    from app.cache import cache as default_cache
+
+    active_cache = cache_client if cache_client is not None else default_cache
+    cache_key_payload = f"{top_k}:{query}"
+    cached = active_cache.get_json("kb", cache_key_payload)
+    if cached is not None:
+        return cached
 
     chunks, vectorizer, matrix = build_kb_index()
     if not chunks:
@@ -88,4 +96,6 @@ def retrieve_kb(query, top_k=3):
         results.append({**chunk, "score": float(score)})
 
     results.sort(key=lambda result: (-result["score"], result["path"], result["section"]))
-    return results[:top_k]
+    top_results = results[:top_k]
+    active_cache.set_json("kb", cache_key_payload, top_results)
+    return top_results

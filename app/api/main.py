@@ -3,13 +3,14 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.account_health import summarize_account_health
-from app.db.models import AccountBriefRecord, TicketRecord, TriageRecord
+from app.db.models import AccountBriefRecord, HumanReviewRecord, TicketRecord, TriageRecord
 from app.db.session import get_db
+from app.graph import accounts_affected_by_product, kb_sections_for_product
 from app.main import mock_task1_llm, mock_task2_llm
 from app.schemas import AccountHealthResult, TicketInput, TriageResult
-from app.triage import triage_ticket
+from app.workflow import run_triage_workflow
 
-app = FastAPI(title="DeskMind API", version="1.0.0")
+app = FastAPI(title="DeskMind API", version="2.0.0")
 
 
 @app.get("/health")
@@ -28,7 +29,8 @@ def triage(
     db: Session = Depends(get_db),
 ):
     llm_call = mock_task1_llm if demo else None
-    result = triage_ticket(payload, llm_call=llm_call)
+    workflow_out = run_triage_workflow(payload, llm_call=llm_call)
+    result: TriageResult = workflow_out["result"]
 
     ticket_row = TicketRecord(
         ticket_id=result.ticket_id,
@@ -55,6 +57,8 @@ def triage(
         first_response=result.first_response,
     )
     db.add(triage_row)
+    if workflow_out["needs_review"] and workflow_out["review_reason"]:
+        db.add(HumanReviewRecord(ticket_id=result.ticket_id, reason=workflow_out["review_reason"]))
     db.commit()
     return result
 
@@ -82,3 +86,16 @@ def account_health(
     db.add(brief_row)
     db.commit()
     return result
+
+
+@app.get("/graph/product/{product}")
+def graph_product(product: str):
+    affected_accounts = accounts_affected_by_product(product)
+    kb_sections = kb_sections_for_product(product)
+    if not affected_accounts and not kb_sections:
+        raise HTTPException(status_code=404, detail=f"Product not found in knowledge graph: {product}")
+    return {
+        "product": product,
+        "affected_accounts": affected_accounts,
+        "kb_sections": kb_sections,
+    }

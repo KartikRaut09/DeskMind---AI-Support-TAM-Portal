@@ -28,3 +28,5 @@ known_first_party = ["app"]
 [tool.deptry.per_rule_ignores]
 # Runtime server, migration CLI, and Postgres driver are invoked outside app/ Python imports.
 DEP002 = ["uvicorn", "alembic", "psycopg2-binary"]
+# Optional offline benchmark-only dependency used by scripts/compare_retrieval.py, not API runtime.
+DEP003 = ["sentence_transformers"]

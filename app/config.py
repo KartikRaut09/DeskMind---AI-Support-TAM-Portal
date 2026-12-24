@@ -10,3 +10,4 @@ LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./deskmind.db")
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
+REDIS_URL = os.getenv("REDIS_URL", "")
