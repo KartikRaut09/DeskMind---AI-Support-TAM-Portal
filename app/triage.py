@@ -5,7 +5,6 @@ from app.retrieval import retrieve_kb
 from app.routing import route_ticket
 from app.schemas import KnowledgeBaseMatch, TicketInput, TriageLLMResult, TriageResult
 
-
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "triage_v1.txt"
 KNOWN_ISSUE_MIN_SCORE = 0.20
 
@@ -59,23 +58,24 @@ def build_triage_prompt(ticket, kb_results):
 
 
 def _call_openai(prompt):
+    import json
+
     from openai import OpenAI
-    from app.config import GROQ_API_KEY, GROQ_BASE_URL, GROQ_MODEL, OPENAI_API_KEY, OPENAI_MODEL
 
-    api_key = GROQ_API_KEY or OPENAI_API_KEY
-    base_url = GROQ_BASE_URL if GROQ_API_KEY else None
-    model = GROQ_MODEL if GROQ_API_KEY else OPENAI_MODEL
+    from app.config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 
-    client = OpenAI(api_key=api_key, base_url=base_url) if base_url else OpenAI(api_key=api_key)
+    base_url = LLM_BASE_URL or None
+    client = OpenAI(api_key=LLM_API_KEY, base_url=base_url) if base_url else OpenAI(api_key=LLM_API_KEY)
 
     if base_url:
         schema_instruction = (
-            "You are an expert support triage AI. You must return ONLY a single valid JSON object strictly matching this schema:\n"
+            "You are an expert support triage AI. "
+            "You must return ONLY a single valid JSON object strictly matching this schema:\n"
             f"{TriageLLMResult.model_json_schema()}\n"
             "Do not include any Markdown code fences or extra text."
         )
         response = client.chat.completions.create(
-            model=model,
+            model=LLM_MODEL,
             temperature=0,
             messages=[
                 {"role": "system", "content": schema_instruction},
@@ -83,7 +83,6 @@ def _call_openai(prompt):
             ],
             response_format={"type": "json_object"},
         )
-        import json
 
         content = response.choices[0].message.content.strip()
         data = json.loads(content)
@@ -97,7 +96,7 @@ def _call_openai(prompt):
         return TriageLLMResult.model_validate(data)
     else:
         response = client.beta.chat.completions.parse(
-            model=model,
+            model=LLM_MODEL,
             temperature=0,
             messages=[
                 {"role": "system", "content": "Return only the requested structured triage object."},

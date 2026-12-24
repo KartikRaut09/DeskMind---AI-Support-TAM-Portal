@@ -9,7 +9,6 @@ from app.routing import route_ticket
 from app.schemas import KnowledgeBaseMatch, TicketInput, TriageLLMResult
 from app.triage import build_triage_prompt, triage_ticket
 
-
 BASE_LLM_RESULT = {
     "product": "CloudSync",
     "product_area": "Integrations",
@@ -18,7 +17,10 @@ BASE_LLM_RESULT = {
     "reasoning": "The ticket reports webhook delivery failures affecting an integration.",
     "known_issue": False,
     "knowledge_base": {"matched": False, "path": None, "section": None, "score": None},
-    "first_response": "Thanks for reporting the webhook delivery issue. Please confirm the endpoint is reachable from the platform and share recent webhook logs.",
+    "first_response": (
+        "Thanks for reporting the webhook delivery issue. Please confirm the endpoint is reachable "
+        "from the platform and share recent webhook logs."
+    ),
 }
 
 
@@ -56,10 +58,17 @@ def test_matched_kb_requires_reference_fields():
 
 
 def test_routing_behavior():
-    assert route_ticket(product="CloudSync", category="Integration", product_area="Integrations") == "Integrations Support"
+    assert (
+        route_ticket(product="CloudSync", category="Integration", product_area="Integrations") == "Integrations Support"
+    )
     assert route_ticket(product="SecureVault", category="Bug", product_area="SSO") == "Security Support"
-    assert route_ticket(product="AnalyticsHub", category="Performance", product_area="Dashboard") == "Performance Support"
-    assert route_ticket(product="DataBridge Pro", category="Data Loss", product_area="Pipeline Monitoring") == "Critical Support"
+    assert (
+        route_ticket(product="AnalyticsHub", category="Performance", product_area="Dashboard") == "Performance Support"
+    )
+    assert (
+        route_ticket(product="DataBridge Pro", category="Data Loss", product_area="Pipeline Monitoring")
+        == "Critical Support"
+    )
     assert route_ticket(product="Unknown", category="Bug", product_area="Unknown") == "Technical Support"
 
 
@@ -98,10 +107,16 @@ def test_mocked_end_to_end_triage():
             "product_area": "Integrations",
             "category": "Integration",
             "urgency": "P2",
-            "reasoning": "The ticket reports CloudSync webhooks not reaching Snowflake with thousands of failed deliveries.",
+            "reasoning": (
+                "The ticket reports CloudSync webhooks not reaching Snowflake with thousands of failed deliveries."
+            ),
             "known_issue": True,
             "knowledge_base": {"matched": True, "path": path, "section": section, "score": score},
-            "first_response": "Thanks for reporting the CloudSync webhook delivery issue. Please verify endpoint allowlisting and share the recent webhook logs so support can compare them with the integration troubleshooting guidance.",
+            "first_response": (
+                "Thanks for reporting the CloudSync webhook delivery issue. Please verify endpoint allowlisting "
+                "and share the recent webhook logs so support can compare them with the integration "
+                "troubleshooting guidance."
+            ),
         }
 
     result = triage_ticket(ticket, llm_call=fake_llm)
@@ -156,6 +171,7 @@ def test_weak_retrieval_match_does_not_establish_known_issue():
 
 def test_raw_string_ticket_input():
     """Requirement: Task 1 triage_ticket accepts raw free-text string as input."""
+
     def fake_llm(_prompt):
         return {
             **BASE_LLM_RESULT,
@@ -184,6 +200,7 @@ def test_empty_raw_string_ticket_rejected():
 
 def test_dict_ticket_input_still_works():
     """Existing dictionary input continues to work."""
+
     def fake_llm(_prompt):
         return BASE_LLM_RESULT
 
@@ -194,6 +211,7 @@ def test_dict_ticket_input_still_works():
 
 def test_ticket_input_object_still_works():
     """Existing TicketInput object continues to work."""
+
     def fake_llm(_prompt):
         return BASE_LLM_RESULT
 

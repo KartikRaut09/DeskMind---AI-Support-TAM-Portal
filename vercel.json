@@ -4,17 +4,9 @@
     {
       "src": "index.html",
       "use": "@vercel/static"
-    },
-    {
-      "src": "deskmind_ui.html",
-      "use": "@vercel/static"
     }
   ],
   "routes": [
-    {
-      "src": "/deskmind_ui.html",
-      "dest": "/deskmind_ui.html"
-    },
     {
       "src": "/(.*)",
       "dest": "/index.html"

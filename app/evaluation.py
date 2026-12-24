@@ -13,7 +13,6 @@ from app.retrieval import retrieve_kb
 from app.schemas import AccountHealthResult, TriageResult
 from app.triage import triage_ticket
 
-
 PASS_THRESHOLD = 0.70
 TASK1_WEIGHTS = {
     "classification": 0.20,
@@ -33,7 +32,14 @@ TASK2_WEIGHTS = {
 
 ACCOUNT_SIGNAL_MATCHERS = [
     (
-        ["inactive", "usage trend is inactive", "usage is inactive", "inactive adoption", "lack of engagement", "inactive usage"],
+        [
+            "inactive",
+            "usage trend is inactive",
+            "usage is inactive",
+            "inactive adoption",
+            "lack of engagement",
+            "inactive usage",
+        ],
         lambda s: s.get("usage_trend") == "Inactive",
     ),
     (
@@ -41,7 +47,17 @@ ACCOUNT_SIGNAL_MATCHERS = [
         lambda s: s.get("usage_trend") == "Declining",
     ),
     (
-        ["low nps", "nps score of", "nps of", "poor nps", "nps", "detractor", "customer dissatisfaction", "negative sentiment", "promoter score"],
+        [
+            "low nps",
+            "nps score of",
+            "nps of",
+            "poor nps",
+            "nps",
+            "detractor",
+            "customer dissatisfaction",
+            "negative sentiment",
+            "promoter score",
+        ],
         lambda s: s.get("nps_score") is not None and s.get("nps_score") <= 6,
     ),
     (
@@ -58,7 +74,10 @@ ACCOUNT_SIGNAL_MATCHERS = [
     ),
     (
         ["renewal", "contract renewal", "upcoming renewal", "renewal date"],
-        lambda s: s.get("days_to_renewal_from_reference_date") is not None and s.get("days_to_renewal_from_reference_date") <= 90,
+        lambda s: (
+            s.get("days_to_renewal_from_reference_date") is not None
+            and s.get("days_to_renewal_from_reference_date") <= 90
+        ),
     ),
     (
         ["escalation", "escalation note", "pricing review", "executive escalation", "competing vendor"],
@@ -78,13 +97,39 @@ ACCOUNT_SIGNAL_MATCHERS = [
     ),
     (
         ["operational", "operational risk", "service health", "support volume", "ticket volume"],
-        lambda s: (s.get("account_open_ticket_count_field") or 0) >= 5 or s.get("recent_unresolved_ticket_count", 0) > 0 or (s.get("account_p1_tickets_last_30d_field") or 0) > 0,
+        lambda s: (
+            (s.get("account_open_ticket_count_field") or 0) >= 5
+            or s.get("recent_unresolved_ticket_count", 0) > 0
+            or (s.get("account_p1_tickets_last_30d_field") or 0) > 0
+        ),
     ),
 ]
 
 RESPONSE_TERM_SYNONYMS = {
-    "performance": ["performance", "slow", "slowdown", "latency", "delay", "delays", "timeout", "timeouts", "degradation", "lag"],
-    "slow": ["slow", "slowdown", "performance", "latency", "delay", "delays", "timeout", "timeouts", "degradation", "lag"],
+    "performance": [
+        "performance",
+        "slow",
+        "slowdown",
+        "latency",
+        "delay",
+        "delays",
+        "timeout",
+        "timeouts",
+        "degradation",
+        "lag",
+    ],
+    "slow": [
+        "slow",
+        "slowdown",
+        "performance",
+        "latency",
+        "delay",
+        "delays",
+        "timeout",
+        "timeouts",
+        "degradation",
+        "lag",
+    ],
     "sso": ["sso", "single sign-on", "single sign on", "saml", "idp", "azure ad", "okta"],
     "authenticate": ["authenticate", "authentication", "login", "log in", "log-in", "accessing", "access"],
     "webhook": ["webhook", "webhooks", "delivery", "deliveries", "endpoint"],
@@ -293,7 +338,11 @@ def _evaluate_kb_match(result, expected, ticket):
 
         valid_sections = retrieved_sections_by_path[path]
         if result.knowledge_base.section and result.knowledge_base.section not in valid_sections:
-            return False, f"returned section '{result.knowledge_base.section}' is not among retrieved chunk sections {valid_sections} for path '{path}'"
+            return (
+                False,
+                f"returned section '{result.knowledge_base.section}' is not among retrieved chunk sections "
+                f"{valid_sections} for path '{path}'",
+            )
 
         return True, None
     else:
@@ -310,7 +359,11 @@ def _evaluate_reasoning(result, ticket, kb_ok):
     ticket_text = f"{ticket.get('subject', '')} {ticket.get('body', '')}".lower()
     reasoning_lower = reasoning.lower()
 
-    words = [w for w in re.findall(r"\b[a-zA-Z]{4,}\b", ticket_text) if w not in {"with", "that", "this", "from", "have", "been", "they", "your", "will", "please"}]
+    words = [
+        w
+        for w in re.findall(r"\b[a-zA-Z]{4,}\b", ticket_text)
+        if w not in {"with", "that", "this", "from", "have", "been", "they", "your", "will", "please"}
+    ]
     has_fact_ref = any(w in reasoning_lower for w in words)
     if not has_fact_ref:
         return False, "reasoning does not reference actual ticket facts"
@@ -448,7 +501,11 @@ def evaluate_task2_case(case, output, accounts=None, tickets=None):
 
     if case.get("no_ticket_history"):
         summary_lower = result.executive_summary.lower()
-        if "no matching" not in summary_lower and "no ticket" not in summary_lower and "missing ticket" not in summary_lower:
+        if (
+            "no matching" not in summary_lower
+            and "no ticket" not in summary_lower
+            and "missing ticket" not in summary_lower
+        ):
             failures.append("no-ticket-history case did not acknowledge missing ticket history in executive summary")
 
     evidence_ok = _validate_evidence(result, recent, failures)
@@ -463,8 +520,7 @@ def evaluate_task2_case(case, output, accounts=None, tickets=None):
         evidence_ok = False
 
     unsupported_account_risks = [
-        risk for risk in result.risks
-        if not risk.ticket_id and not _risk_supported_by_account_signal(risk, signals)
+        risk for risk in result.risks if not risk.ticket_id and not _risk_supported_by_account_signal(risk, signals)
     ]
     if unsupported_account_risks:
         failures.append("account-level risk is not traceable to deterministic account signals")
@@ -477,7 +533,9 @@ def evaluate_task2_case(case, output, accounts=None, tickets=None):
         else:
             ticket_map = {t["ticket_id"]: t for t in recent}
             if risk.ticket_id in ticket_map and risk.evidence_quote:
-                source_text = f"{ticket_map[risk.ticket_id].get('subject', '')}\n{ticket_map[risk.ticket_id].get('body', '')}"
+                source_text = (
+                    f"{ticket_map[risk.ticket_id].get('subject', '')}\n{ticket_map[risk.ticket_id].get('body', '')}"
+                )
                 if risk.evidence_quote in source_text:
                     valid_risk_strings.append(f"{risk.risk_type} {risk.explanation} {risk.evidence_quote}".lower())
 
@@ -495,7 +553,9 @@ def evaluate_task2_case(case, output, accounts=None, tickets=None):
         "executive_summary": 1.0 if sentence_ok and result.executive_summary.strip() else 0.0,
         "risk_detection": risk_detection,
         "evidence_correctness": 1.0 if evidence_ok and not unsupported_account_risks else 0.0,
-        "tam_talking_points": 1.0 if result.talking_points and all(point.strip() for point in result.talking_points) else 0.0,
+        "tam_talking_points": 1.0
+        if result.talking_points and all(point.strip() for point in result.talking_points)
+        else 0.0,
         "output_structure": 1.0,
     }
     _append_zero_failures(criteria, failures)
@@ -503,7 +563,9 @@ def evaluate_task2_case(case, output, accounts=None, tickets=None):
     return _result(case["test_id"], 2, score, criteria, failures)
 
 
-def run_evaluation(task1_runner=None, task2_runner=None, accounts=None, tickets=None, evaluation_mode="mock_validation"):
+def run_evaluation(
+    task1_runner=None, task2_runner=None, accounts=None, tickets=None, evaluation_mode="mock_validation"
+):
     ticket_records = tickets if tickets is not None else load_tickets()
     account_records = accounts if accounts is not None else load_accounts()
     tickets_by_id = {ticket["ticket_id"]: ticket for ticket in ticket_records}

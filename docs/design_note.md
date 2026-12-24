@@ -1,7 +1,7 @@
 # DeskMind — Architecture & System Design Note
 
 ## 1. System Overview
-This project implements an enterprise-grade AI product-support system integrating deterministic logic with LLM inference. Built in Python 3.10, the pipeline consumes JSON ticket and account datasets, indexes Markdown product knowledge bases, and queries Groq's `llama-3.3-70b-versatile` endpoint. Deterministic pre- and post-processing bound LLM behavior: candidate context is fetched via TF-IDF cosine similarity, outputs are validated against strict Pydantic schemas in JSON Object mode, ticket routing is enforced through precedence rules, and account health signals are computed deterministically before narrative synthesis.
+This project implements an enterprise-grade AI product-support system integrating deterministic logic with LLM inference. Built in Python 3.10, the pipeline consumes JSON ticket and account datasets, indexes Markdown product knowledge bases, and queries an OpenAI-compatible LLM endpoint configured via `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` (defaulting to Google Gemini `gemini-3.6-flash`). Deterministic pre- and post-processing bound LLM behavior: candidate context is fetched via TF-IDF cosine similarity, outputs are validated against strict Pydantic schemas in JSON Object mode, ticket routing is enforced through precedence rules, and account health signals are computed deterministically before narrative synthesis.
 
 ## 2. Task 1: Intelligent Ticket Triage
 Incoming tickets are triaged into structured attributes: product, product area, category, urgency (P1–P4), reasoning, known-issue match, and draft first response. 

@@ -134,20 +134,22 @@ Tickets reference accounts via `account_id`. Note:
 ```python
 import json
 
-tickets  = json.load(open("data/tickets.json"))
+tickets = json.load(open("data/tickets.json"))
 accounts = json.load(open("data/accounts.json"))
 
 # Build account lookup
 account_map = {a["account_id"]: a for a in accounts}
 
+
 # Get tickets for a specific account
 def get_account_tickets(account_id, tickets, days=90):
     from datetime import datetime, timedelta, timezone
+
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     return [
-        t for t in tickets
-        if t["account_id"] == account_id
-        and datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")) > cutoff
+        t
+        for t in tickets
+        if t["account_id"] == account_id and datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")) > cutoff
     ]
 ```
 

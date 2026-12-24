@@ -1,6 +1,5 @@
 pydantic>=2,<3
 python-dotenv
-pytest
 scikit-learn
 openai>=1.47.0,<2
 streamlit>=1.30.0

@@ -17,7 +17,6 @@ from app.account_health import (
 from app.data import get_account, load_accounts, load_tickets
 from app.schemas import AccountHealthLLMResult, AccountRisk
 
-
 BASE_ACCOUNT = {
     "account_id": "ACC-X",
     "company": "Example Co",
@@ -70,7 +69,10 @@ def ticket(ticket_id, account_id, created_at, body, **overrides):
 
 def valid_llm_result(**overrides):
     result = {
-        "executive_summary": "The account has measurable risk signals. Recent support context should be reviewed before the next customer conversation. The TAM should confirm ownership and next steps.",
+        "executive_summary": (
+            "The account has measurable risk signals. Recent support context should be reviewed "
+            "before the next customer conversation. The TAM should confirm ownership and next steps."
+        ),
         "risks": [],
         "talking_points": ["Confirm current business priorities.", "Review open support concerns."],
     }
@@ -103,7 +105,11 @@ def test_no_matching_tickets_handling():
     def fake_llm(prompt):
         captured_prompt["text"] = prompt
         return valid_llm_result(
-            executive_summary="Polaris Group is marked healthy with increasing usage. No matching ticket history is available for this account ID. The TAM should still review open-ticket counters and login recency with the customer.",
+            executive_summary=(
+                "Polaris Group is marked healthy with increasing usage. No matching ticket history is available "
+                "for this account ID. The TAM should still review open-ticket counters and login recency "
+                "with the customer."
+            ),
             talking_points=["Confirm whether account-level open ticket counts need follow-up."],
         )
 
@@ -168,7 +174,9 @@ def test_missing_null_account_fields_are_represented_in_prompt():
     signals = calculate_account_signals(account, [], datetime(2026, 5, 22, tzinfo=timezone.utc))
     prompt = build_account_health_prompt(account, signals, [], [])
 
-    parsed_signals = json.loads(prompt.split("Deterministic account signals:\n", 1)[1].split("\n\nRecent tickets", 1)[0])
+    parsed_signals = json.loads(
+        prompt.split("Deterministic account signals:\n", 1)[1].split("\n\nRecent tickets", 1)[0]
+    )
     assert parsed_signals["nps_score"] is None
     assert parsed_signals["last_login_days_ago"] is None
 
@@ -189,9 +197,7 @@ def test_structured_output_validation():
         ticket_id="T-1",
         evidence_quote="URGENT - users are blocked.",
     )
-    result = AccountHealthLLMResult.model_validate(
-        valid_llm_result(risks=[risk.model_dump()])
-    )
+    result = AccountHealthLLMResult.model_validate(valid_llm_result(risks=[risk.model_dump()]))
 
     assert result.risks[0].severity == "High"
     with pytest.raises(ValidationError):
@@ -217,24 +223,35 @@ def test_same_input_produces_same_preprocessing_and_evidence():
     first_recent = get_recent_account_tickets("ACC-3336", tickets, reference)
     second_recent = get_recent_account_tickets("ACC-3336", tickets, reference)
 
-    assert calculate_account_signals(account, first_recent, reference) == calculate_account_signals(account, second_recent, reference)
+    assert calculate_account_signals(account, first_recent, reference) == calculate_account_signals(
+        account, second_recent, reference
+    )
     assert extract_ticket_evidence(first_recent) == extract_ticket_evidence(second_recent)
 
 
 def test_mocked_end_to_end_account_health():
     def fake_llm(prompt):
         return valid_llm_result(
-            executive_summary="Omni Consumer Products shows account-level risk signals. The record indicates At Risk health and inactive usage. A recent matching ticket reports DataBridge Pro performance degradation. The TAM should align support follow-up before renewal discussions.",
+            executive_summary=(
+                "Omni Consumer Products shows account-level risk signals. The record indicates At Risk health "
+                "and inactive usage. A recent matching ticket reports DataBridge Pro performance degradation. "
+                "The TAM should align support follow-up before renewal discussions."
+            ),
             risks=[
                 {
                     "risk_type": "Operational",
                     "severity": "High",
                     "explanation": "Recent matching ticket describes performance degradation.",
                     "ticket_id": "TKT-10293",
-                    "evidence_quote": "We've noticed significant performance degradation in DataBridge Pro over the past 12 days.",
+                    "evidence_quote": (
+                        "We've noticed significant performance degradation in DataBridge Pro over the past 12 days."
+                    ),
                 }
             ],
-            talking_points=["Confirm whether DataBridge Pro performance is still affecting users.", "Review renewal readiness and escalation ownership."],
+            talking_points=[
+                "Confirm whether DataBridge Pro performance is still affecting users.",
+                "Review renewal readiness and escalation ownership.",
+            ],
         )
 
     result = summarize_account_health("ACC-3336", llm_call=fake_llm)

@@ -1,5 +1,6 @@
 import copy
-from app.data import load_accounts, load_tickets
+
+from app.data import load_tickets
 from app.evaluation import (
     PASS_THRESHOLD,
     TASK1_CASES,
@@ -13,7 +14,6 @@ from app.evaluation import (
     weighted_score,
 )
 from app.schemas import AccountHealthResult, TriageResult
-
 
 BASE_ACCOUNT = {
     "account_id": "ACC-X",
@@ -147,19 +147,22 @@ def mock_task1_output(ticket):
         },
     }
 
-    info = mock_data.get(ticket_id, {
-        "product": ticket.get("product", "CloudSync"),
-        "product_area": ticket.get("product_area", "General"),
-        "category": ticket.get("category", "Bug"),
-        "urgency": ticket.get("urgency", "P3"),
-        "known_issue": False,
-        "path": None,
-        "section": None,
-        "score": None,
-        "team": "Technical Support",
-        "response": f"We received ticket {ticket_id} and will investigate.",
-        "reasoning": f"Triage for ticket {ticket_id}.",
-    })
+    info = mock_data.get(
+        ticket_id,
+        {
+            "product": ticket.get("product", "CloudSync"),
+            "product_area": ticket.get("product_area", "General"),
+            "category": ticket.get("category", "Bug"),
+            "urgency": ticket.get("urgency", "P3"),
+            "known_issue": False,
+            "path": None,
+            "section": None,
+            "score": None,
+            "team": "Technical Support",
+            "response": f"We received ticket {ticket_id} and will investigate.",
+            "reasoning": f"Triage for ticket {ticket_id}.",
+        },
+    )
 
     return TriageResult(
         ticket_id=ticket_id,
@@ -202,27 +205,61 @@ def mock_task2_output(account_id):
         )
 
     signal_risks = {
-        "ACC-3336": {"risk_type": "Operational", "severity": "Medium", "explanation": "Account escalation notes are present and recent unresolved work is open."},
-        "ACC-7397": {"risk_type": "Operational", "severity": "High", "explanation": "Account record shows open ticket volume, p1 tickets, and escalation notes."},
-        "ACC-4654": {"risk_type": "Usage", "severity": "High", "explanation": "Account usage trend is inactive with low NPS detractor score."},
-        "ACC-3033": {"risk_type": "Operational", "severity": "Medium", "explanation": "Account record shows open ticket volume despite no matching ticket history in window."},
-        "ACC-1785": {"risk_type": "Operational", "severity": "High", "explanation": "Account record shows p1 tickets, escalation notes, and stale login activity."},
-        "ACC-5748": {"risk_type": "Operational", "severity": "High", "explanation": "Account record shows open ticket volume and operational ticket evidence."},
+        "ACC-3336": {
+            "risk_type": "Operational",
+            "severity": "Medium",
+            "explanation": "Account escalation notes are present and recent unresolved work is open.",
+        },
+        "ACC-7397": {
+            "risk_type": "Operational",
+            "severity": "High",
+            "explanation": "Account record shows open ticket volume, p1 tickets, and escalation notes.",
+        },
+        "ACC-4654": {
+            "risk_type": "Usage",
+            "severity": "High",
+            "explanation": "Account usage trend is inactive with low NPS detractor score.",
+        },
+        "ACC-3033": {
+            "risk_type": "Operational",
+            "severity": "Medium",
+            "explanation": "Account record shows open ticket volume despite no matching ticket history in window.",
+        },
+        "ACC-1785": {
+            "risk_type": "Operational",
+            "severity": "High",
+            "explanation": "Account record shows p1 tickets, escalation notes, and stale login activity.",
+        },
+        "ACC-5748": {
+            "risk_type": "Operational",
+            "severity": "High",
+            "explanation": "Account record shows open ticket volume and operational ticket evidence.",
+        },
     }
 
     if account_id in signal_risks:
-        risks.append({
-            "risk_type": signal_risks[account_id]["risk_type"],
-            "severity": signal_risks[account_id]["severity"],
-            "explanation": signal_risks[account_id]["explanation"],
-            "ticket_id": None,
-            "evidence_quote": None,
-        })
+        risks.append(
+            {
+                "risk_type": signal_risks[account_id]["risk_type"],
+                "severity": signal_risks[account_id]["severity"],
+                "explanation": signal_risks[account_id]["explanation"],
+                "ticket_id": None,
+                "evidence_quote": None,
+            }
+        )
 
     if account_id in {"ACC-4654", "ACC-3033"}:
-        exec_summary = f"Account {account_id} has observable health risks but no matching ticket history in the last 90 days. The deterministic account signals were thoroughly reviewed by the system. The TAM should verify current engagement."
+        exec_summary = (
+            f"Account {account_id} has observable health risks but no matching ticket history in the last 90 days. "
+            "The deterministic account signals were thoroughly reviewed by the system. "
+            "The TAM should verify current engagement."
+        )
     else:
-        exec_summary = f"Account {account_id} displays clear health risks in recent support tickets. Deterministic 90-day ticket context indicates operational friction requiring TAM follow-up. The TAM should schedule a sync."
+        exec_summary = (
+            f"Account {account_id} displays clear health risks in recent support tickets. "
+            "Deterministic 90-day ticket context indicates operational friction requiring TAM follow-up. "
+            "The TAM should schedule a sync."
+        )
 
     return AccountHealthResult(
         account_id=account_id,
@@ -297,7 +334,10 @@ def test_evidence_validation_catches_ticket_outside_90_day_window():
     ]
     output = AccountHealthResult(
         account_id="ACC-X",
-        executive_summary="No matching ticket history is available. The account context has limited evidence. The TAM should validate the current status.",
+        executive_summary=(
+            "No matching ticket history is available. The account context has limited evidence. "
+            "The TAM should validate the current status."
+        ),
         risks=[
             {
                 "risk_type": "Operational",
@@ -340,16 +380,18 @@ def test_deterministic_test_case_ordering():
 
 
 def test_report_structure_is_valid():
-    report = build_report([
-        {
-            "test_id": "T1-00",
-            "task": 1,
-            "passed": True,
-            "quality_score": 1.0,
-            "criteria": {"classification": 1.0},
-            "failures": [],
-        }
-    ])
+    report = build_report(
+        [
+            {
+                "test_id": "T1-00",
+                "task": 1,
+                "passed": True,
+                "quality_score": 1.0,
+                "criteria": {"classification": 1.0},
+                "failures": [],
+            }
+        ]
+    )
     assert report["total_tests"] == 1
     assert report["passed_tests"] == 1
     assert report["failed_tests"] == 0
@@ -361,6 +403,7 @@ def test_report_structure_is_valid():
 # ==============================================================================
 # ANTI-GAMING REGRESSION TESTS (Requirements A through I)
 # ==============================================================================
+
 
 def test_anti_gaming_runner_receives_input_only():
     """Requirement A: Runner receives input only, without test case / expected answer structures."""
@@ -414,7 +457,9 @@ def test_anti_gaming_keyword_stuffing_fails_risk_credit():
     case = next(item for item in TASK2_CASES if item["test_id"] == "T2-01")
     output = AccountHealthResult(
         account_id=case["account_id"],
-        executive_summary="The account is inactive with P1 open ticket operational issues requiring escalation for renewal.",
+        executive_summary=(
+            "The account is inactive with P1 open ticket operational issues requiring escalation for renewal."
+        ),
         risks=[],
         talking_points=["Point 1", "Point 2"],
     )
@@ -429,7 +474,10 @@ def test_anti_gaming_wrong_ticket_evidence_fails():
     case = next(item for item in TASK2_CASES if item["test_id"] == "T2-01")
     output = AccountHealthResult(
         account_id="ACC-3336",
-        executive_summary="Executive summary for the account health review. Deterministic ticket history was analyzed. TAM follow-up is recommended.",
+        executive_summary=(
+            "Executive summary for the account health review. Deterministic ticket history was analyzed. "
+            "TAM follow-up is recommended."
+        ),
         risks=[
             {
                 "risk_type": "Operational",
@@ -464,7 +512,10 @@ def test_anti_gaming_out_of_window_evidence_fails():
     ]
     output = AccountHealthResult(
         account_id="ACC-X",
-        executive_summary="No matching ticket history is available for this account. Account signals were reviewed. TAM should follow up.",
+        executive_summary=(
+            "No matching ticket history is available for this account. Account signals were reviewed. "
+            "TAM should follow up."
+        ),
         risks=[
             {
                 "risk_type": "Operational",
@@ -540,7 +591,9 @@ def test_anti_gaming_no_ticket_history_evidence_fabrication_fails():
     case = next(item for item in TASK2_CASES if item["test_id"] == "T2-04")
     output = AccountHealthResult(
         account_id="ACC-3033",
-        executive_summary="No matching ticket history was found. Account signals indicate open tickets. TAM review needed.",
+        executive_summary=(
+            "No matching ticket history was found. Account signals indicate open tickets. TAM review needed."
+        ),
         risks=[
             {
                 "risk_type": "Operational",
@@ -563,7 +616,9 @@ def test_anti_gaming_unsupported_account_risk_fails():
     case = next(item for item in TASK2_CASES if item["test_id"] == "T2-03")
     output = AccountHealthResult(
         account_id="ACC-4654",
-        executive_summary="No matching ticket history is available. Account signals were reviewed. TAM follow up is required.",
+        executive_summary=(
+            "No matching ticket history is available. Account signals were reviewed. TAM follow up is required."
+        ),
         risks=[
             {
                 "risk_type": "Internal Secret",
@@ -582,7 +637,7 @@ def test_anti_gaming_unsupported_account_risk_fails():
 
 
 def test_regression_kb_match_accepts_how_seat_billing_works_for_t1_03():
-    """Regression test: 'How Seat Billing Works' is in the top-3 retrieved chunks for billing-and-plans.md and must be accepted."""
+    """Regression: 'How Seat Billing Works' is in top-3 retrieved chunks for billing-and-plans.md."""
     case = next(item for item in TASK1_CASES if item["test_id"] == "T1-03")
     output = TriageResult(
         ticket_id=case["ticket_id"],
@@ -608,7 +663,7 @@ def test_regression_kb_match_accepts_how_seat_billing_works_for_t1_03():
 
 
 def test_regression_kb_match_rejects_unretrieved_section_on_valid_path():
-    """Regression test: Section must be among actual top-k retrieved chunks, not an arbitrary unretrieved section from the doc."""
+    """Regression: Section must be among actual top-k retrieved chunks, not an arbitrary unretrieved section."""
     case = next(item for item in TASK1_CASES if item["test_id"] == "T1-03")
     output = TriageResult(
         ticket_id=case["ticket_id"],
@@ -635,7 +690,7 @@ def test_regression_kb_match_rejects_unretrieved_section_on_valid_path():
 
 
 def test_regression_first_response_semantic_equivalence_for_performance():
-    """Regression test: First response describing 'severe delays' and '55-second timeouts' gets appropriate credit for performance terms."""
+    """Regression: First response describing 'severe delays' and '55-second timeouts' credits performance terms."""
     case = next(item for item in TASK1_CASES if item["test_id"] == "T1-04")
     output = TriageResult(
         ticket_id=case["ticket_id"],
@@ -652,7 +707,10 @@ def test_regression_first_response_semantic_equivalence_for_performance():
             "score": 0.40,
         },
         recommended_team="Performance Support",
-        first_response="We understand your team is experiencing severe delays with CloudSync page loads and Bandwidth Limits operations timing out.",
+        first_response=(
+            "We understand your team is experiencing severe delays with CloudSync page loads "
+            "and Bandwidth Limits operations timing out."
+        ),
     )
 
     result = evaluate_task1_case(case, output)
@@ -660,23 +718,32 @@ def test_regression_first_response_semantic_equivalence_for_performance():
 
 
 def test_regression_account_signals_semantic_nps_and_inactive_for_t2_03():
-    """Regression test: For T2-03, risk descriptions referencing 'NPS score of 3' and 'usage trend is inactive' are accepted."""
+    """Regression: For T2-03, 'NPS score of 3' and 'usage trend is inactive' are accepted."""
     case = next(item for item in TASK2_CASES if item["test_id"] == "T2-03")
     output = AccountHealthResult(
         account_id="ACC-4654",
-        executive_summary="No matching ticket history is available for this account. Usage trend is inactive with a low NPS score of 3. TAM intervention is recommended.",
+        executive_summary=(
+            "No matching ticket history is available for this account. Usage trend is inactive "
+            "with a low NPS score of 3. TAM intervention is recommended."
+        ),
         risks=[
             {
                 "risk_type": "Engagement",
                 "severity": "Medium",
-                "explanation": "The customer has not logged in for 27 days and usage trend is inactive, indicating potential churn risk.",
+                "explanation": (
+                    "The customer has not logged in for 27 days and usage trend is inactive, "
+                    "indicating potential churn risk."
+                ),
                 "ticket_id": None,
                 "evidence_quote": None,
             },
             {
                 "risk_type": "Satisfaction",
                 "severity": "High",
-                "explanation": "An NPS score of 3 indicates significant customer dissatisfaction, which could lead to churn if not addressed.",
+                "explanation": (
+                    "An NPS score of 3 indicates significant customer dissatisfaction, "
+                    "which could lead to churn if not addressed."
+                ),
                 "ticket_id": None,
                 "evidence_quote": None,
             },
@@ -695,25 +762,45 @@ def test_regression_account_signals_semantic_nps_and_inactive_for_t2_03():
 
 def test_regression_account_risk_schema_enforces_ticket_and_quote_together():
     """Regression test: AccountRisk schema accepts both None or both provided, but rejects mismatched pairs."""
-    from app.schemas import AccountRisk
     import pytest
     from pydantic import ValidationError
 
+    from app.schemas import AccountRisk
+
     # Valid account-level risk
-    r1 = AccountRisk(risk_type="Adoption", severity="Low", explanation="Inactive trend", ticket_id=None, evidence_quote=None)
+    r1 = AccountRisk(
+        risk_type="Adoption", severity="Low", explanation="Inactive trend", ticket_id=None, evidence_quote=None
+    )
     assert r1.ticket_id is None
     assert r1.evidence_quote is None
 
     # Valid ticket-backed risk
-    r2 = AccountRisk(risk_type="Operational", severity="High", explanation="System outage", ticket_id="TKT-10112", evidence_quote="pipeline failing")
+    r2 = AccountRisk(
+        risk_type="Operational",
+        severity="High",
+        explanation="System outage",
+        ticket_id="TKT-10112",
+        evidence_quote="pipeline failing",
+    )
     assert r2.ticket_id == "TKT-10112"
     assert r2.evidence_quote == "pipeline failing"
 
     # Ticket without quote -> rejects
     with pytest.raises(ValidationError):
-        AccountRisk(risk_type="Operational", severity="High", explanation="System outage", ticket_id="TKT-10112", evidence_quote=None)
+        AccountRisk(
+            risk_type="Operational",
+            severity="High",
+            explanation="System outage",
+            ticket_id="TKT-10112",
+            evidence_quote=None,
+        )
 
     # Quote without ticket -> rejects
     with pytest.raises(ValidationError):
-        AccountRisk(risk_type="Operational", severity="High", explanation="System outage", ticket_id=None, evidence_quote="pipeline failing")
-
+        AccountRisk(
+            risk_type="Operational",
+            severity="High",
+            explanation="System outage",
+            ticket_id=None,
+            evidence_quote="pipeline failing",
+        )

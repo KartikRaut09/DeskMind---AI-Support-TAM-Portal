@@ -6,7 +6,6 @@ from pathlib import Path
 from app.data import get_account, load_accounts, load_tickets, parse_ticket_timestamp
 from app.schemas import AccountHealthLLMResult, AccountHealthResult
 
-
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "account_health_v1.txt"
 RISK_KEYWORDS = (
     "urgent",
@@ -185,22 +184,23 @@ def build_account_health_prompt(account, signals, recent_tickets, evidence):
 
 def _call_openai(prompt):
     from openai import OpenAI
-    from app.config import GROQ_API_KEY, GROQ_BASE_URL, GROQ_MODEL, OPENAI_API_KEY, OPENAI_MODEL
 
-    api_key = GROQ_API_KEY or OPENAI_API_KEY
-    base_url = GROQ_BASE_URL if GROQ_API_KEY else None
-    model = GROQ_MODEL if GROQ_API_KEY else OPENAI_MODEL
+    from app.config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 
-    client = OpenAI(api_key=api_key, base_url=base_url) if base_url else OpenAI(api_key=api_key)
+    base_url = LLM_BASE_URL or None
+    client = OpenAI(api_key=LLM_API_KEY, base_url=base_url) if base_url else OpenAI(api_key=LLM_API_KEY)
 
     if base_url:
         schema_instruction = (
-            "You are an expert TAM account health AI. You must return ONLY a single valid JSON object strictly matching this schema:\n"
+            "You are an expert TAM account health AI. "
+            "You must return ONLY a single valid JSON object strictly matching this schema:\n"
             f"{AccountHealthLLMResult.model_json_schema()}\n"
-            "Executive summary must be 3 to 5 sentences. Any ticket_id and evidence_quote in risks must be exact copies from the provided evidence quotes. Do not include any Markdown code fences or extra text."
+            "Executive summary must be 3 to 5 sentences. "
+            "Any ticket_id and evidence_quote in risks must be exact copies from the provided evidence quotes. "
+            "Do not include any Markdown code fences or extra text."
         )
         response = client.chat.completions.create(
-            model=model,
+            model=LLM_MODEL,
             temperature=0,
             messages=[
                 {"role": "system", "content": schema_instruction},
@@ -208,7 +208,6 @@ def _call_openai(prompt):
             ],
             response_format={"type": "json_object"},
         )
-        import json
 
         content = response.choices[0].message.content.strip()
         data = json.loads(content)
@@ -221,7 +220,7 @@ def _call_openai(prompt):
         return AccountHealthLLMResult.model_validate(data)
     else:
         response = client.beta.chat.completions.parse(
-            model=model,
+            model=LLM_MODEL,
             temperature=0,
             messages=[
                 {"role": "system", "content": "Return only the requested structured account-health brief."},
@@ -240,8 +239,7 @@ def _normalize_llm_result(raw_result):
 
 def _validate_risk_evidence(risks, recent_tickets):
     ticket_text = {
-        ticket["ticket_id"]: f"{ticket.get('subject', '')}\n{ticket.get('body', '')}"
-        for ticket in recent_tickets
+        ticket["ticket_id"]: f"{ticket.get('subject', '')}\n{ticket.get('body', '')}" for ticket in recent_tickets
     }
     for risk in risks:
         if risk.ticket_id and risk.evidence_quote:
@@ -272,5 +270,3 @@ def summarize_account_health(account_id, llm_call=None, accounts=None, tickets=N
         risks=llm_result.risks,
         talking_points=llm_result.talking_points,
     )
-
-

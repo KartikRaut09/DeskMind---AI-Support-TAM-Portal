@@ -1,8 +1,7 @@
 import argparse
-import sys
 
 from app.account_health import summarize_account_health
-from app.config import GROQ_API_KEY
+from app.config import LLM_API_KEY, LLM_MODEL
 from app.data import load_accounts, load_knowledge_base, load_tickets
 from app.schemas import AccountHealthLLMResult, AccountRisk, TriageLLMResult
 from app.triage import triage_ticket
@@ -22,16 +21,20 @@ def _mock_task1_llm(_prompt):
             "section": "Troubleshooting: Integration Issues > Common Integration Errors",
             "score": 0.40,
         },
-        first_response="Thanks for reaching out. We are investigating the CloudSync webhook delivery failure to Snowflake. Please verify IP allowlisting and network rules while our integrations team reviews your logs.",
+        first_response=(
+            "Thanks for reaching out. We are investigating the CloudSync webhook delivery failure to Snowflake. "
+            "Please verify IP allowlisting and network rules while our integrations team reviews your logs."
+        ),
     )
 
 
 def _mock_task2_llm(_prompt):
     return AccountHealthLLMResult(
         executive_summary=(
-            "Omni Consumer Products (ACC-3336) is currently in an At Risk state with an Inactive usage trend and 7 open tickets. "
-            "Recent escalation notes indicate 3 consecutive P1 tickets in the last 30 days and the customer is evaluating competing vendors. "
-            "Contract renewal is approaching within 90 days, requiring proactive executive intervention."
+            "Omni Consumer Products (ACC-3336) is currently in an At Risk state with an Inactive usage trend "
+            "and 7 open tickets. Recent escalation notes indicate 3 consecutive P1 tickets in the last 30 days "
+            "and the customer is evaluating competing vendors. Contract renewal is approaching within 90 days, "
+            "requiring proactive executive intervention."
         ),
         risks=[
             AccountRisk(
@@ -59,7 +62,9 @@ def _mock_task2_llm(_prompt):
 
 def main():
     parser = argparse.ArgumentParser(description="DeskMind — AI Support & TAM Demo")
-    parser.add_argument("--demo", action="store_true", help="Run deterministic offline demonstration without calling live API")
+    parser.add_argument(
+        "--demo", action="store_true", help="Run deterministic offline demonstration without calling live API"
+    )
     args = parser.parse_args()
 
     tickets = load_tickets()
@@ -73,8 +78,8 @@ def main():
     print(f"[*] Loaded {len(accounts)} customer accounts from data/accounts.json")
     print(f"[*] Loaded {len(knowledge_base)} knowledge-base documents from knowledge-base/\n")
 
-    use_demo = args.demo or not bool(GROQ_API_KEY)
-    mode_str = "OFFLINE DEMO (Deterministic)" if use_demo else "LIVE LLM (Groq llama-3.3-70b-versatile)"
+    use_demo = args.demo or not bool(LLM_API_KEY)
+    mode_str = "OFFLINE DEMO (Deterministic)" if use_demo else f"LIVE LLM ({LLM_MODEL})"
     print(f"[*] Execution Mode: {mode_str}\n")
 
     # Task 1: Triage Sample Demonstration

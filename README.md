@@ -130,7 +130,7 @@ Account ID Input  (e.g. ACC-3336)
 | **Language** | Python 3.10 / 3.11 |
 | **Schema Validation** | Pydantic v2 (`extra="forbid"`, strict mode) |
 | **Retrieval Engine** | scikit-learn TF-IDF + cosine similarity |
-| **LLM Inference** | Google Gemini via OpenAI-compatible API |
+| **LLM Inference** | Google Gemini via OpenAI-compatible API (`LLM_*` env vars) |
 | **Web Interface** | Streamlit |
 | **Testing** | pytest (71 tests, 100% offline) |
 | **Config Management** | python-dotenv |
@@ -175,8 +175,7 @@ deskmind/
 ├── .env.example              # Environment credentials template
 ├── .gitignore                # Excludes .env, caches, virtual environments
 ├── DATA_SCHEMA.md            # Dataset schema documentation
-├── deskmind_ui.html          # Clean standalone enterprise web UI
-├── index.html                # GitHub Pages / Vercel deployment entry point
+├── index.html                # Standalone enterprise web UI (GitHub Pages / Vercel)
 ├── README.md                 # This file
 └── requirements.txt          # Production and development dependencies
 ```
@@ -209,10 +208,10 @@ cp .env.example .env
 Edit `.env`:
 
 ```env
-# Google Gemini (via Google AI Studio — free tier)
-GROQ_API_KEY=your_gemini_api_key_here
-GROQ_MODEL=gemini-3.6-flash
-GROQ_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+# Google Gemini (via Google AI Studio — OpenAI-compatible endpoint)
+LLM_API_KEY=your_gemini_api_key_here
+LLM_MODEL=gemini-3.6-flash
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 ```
 
 > 🔑 Get a free Gemini API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
@@ -260,11 +259,13 @@ P1 / Data Loss  →  Security Issues  →  Specialized Categories  →  Product 
 from app.triage import triage_ticket
 
 # Structured dictionary input
-result = triage_ticket({
-    "subject": "Webhook from CloudSync not reaching Snowflake",
-    "body": "Our CloudSync webhooks are not being delivered to Snowflake. "
-            "We've verified the endpoint is reachable. Failed deliveries: 9,175."
-})
+result = triage_ticket(
+    {
+        "subject": "Webhook from CloudSync not reaching Snowflake",
+        "body": "Our CloudSync webhooks are not being delivered to Snowflake. "
+        "We've verified the endpoint is reachable. Failed deliveries: 9,175.",
+    }
+)
 
 print(result.model_dump_json(indent=2))
 ```
@@ -364,7 +365,7 @@ A clean, corporate, high-performance interface with **zero backend dependencies*
 
 - 🌐 **Live Demo (Vercel)**: [https://desk-mind-ai-support-tam-portal-ezu.vercel.app/](https://desk-mind-ai-support-tam-portal-ezu.vercel.app/)
 - 🌐 **Mirror (GitHub Pages)**: [https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/](https://kartikraut09.github.io/DeskMind---AI-Support-TAM-Portal/)
-- 📄 **Source Files**: [`index.html`](index.html) / [`deskmind_ui.html`](deskmind_ui.html)
+- 📄 **Source File**: [`index.html`](index.html)
 - 💼 **Design Language**: Calm enterprise B2B SaaS palette (Inter font, slate background `#F8FAFC`, 1px borders `#E2E8F0`, restrained `#2563EB` blue accents).
 
 **Key Capabilities:**

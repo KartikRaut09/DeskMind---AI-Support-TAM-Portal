@@ -5,7 +5,6 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from app.data import load_knowledge_base
 
-
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
 
@@ -39,7 +38,7 @@ def _chunk_document(document):
             flush()
             level = len(heading.group(1))
             title = heading.group(2).strip()
-            headings[:] = [(l, t) for l, t in headings if l < level]
+            headings[:] = [(lvl, title_text) for lvl, title_text in headings if lvl < level]
             headings.append((level, title))
             continue
 
