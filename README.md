@@ -13,6 +13,7 @@
 [![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-71%20Passed-brightgreen?style=for-the-badge&logo=pytest)](tests/)
+[![CI](https://github.com/KartikRaut09/DeskMind---AI-Support-TAM-Portal/actions/workflows/ci.yml/badge.svg)](https://github.com/KartikRaut09/DeskMind---AI-Support-TAM-Portal/actions/workflows/ci.yml)
 
 </div>
 
@@ -420,7 +421,18 @@ DeskMind includes an **anti-gaming evaluation harness** benchmarking 12 comprehe
 | **Independent Grounding** | KB candidates re-validated by re-running retrieval independently |
 | **Zero-Failure Gates** | Any failed critical sub-criterion fails the entire case |
 
-**Run Evaluation:**
+**Run Evaluation Gate Locally (same checks as CI):**
+
+```bash
+ruff check .
+ruff format --check .
+pytest --cov=app --cov-report=term-missing --cov-fail-under=68
+python scripts/eval_gate.py --run-offline --report eval/offline_eval_report.json
+```
+
+Thresholds live in [`eval/thresholds.json`](eval/thresholds.json) (set to the Phase 0 baseline in [`docs/audits/phase-0.md`](docs/audits/phase-0.md)).
+
+**Run Live Evaluation:**
 
 ```bash
 python -c "

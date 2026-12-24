@@ -1,0 +1,10 @@
+{
+  "min_average_score": 0.784,
+  "min_task1_average_score": 0.7278,
+  "min_task2_average_score": 0.8403,
+  "critical_cases": {
+    "T1-06": 0.8,
+    "T2-04": 1.0,
+    "T2-06": 1.0
+  }
+}
