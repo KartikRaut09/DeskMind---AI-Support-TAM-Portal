@@ -2,8 +2,11 @@
 
 import hashlib
 import json
+import logging
 
 from app.config import REDIS_URL
+
+logger = logging.getLogger("deskmind")
 
 
 def make_cache_key(prefix: str, payload: str) -> str:
@@ -16,6 +19,7 @@ class OptionalRedisCache:
         self.ttl_seconds = ttl_seconds
         self.hits = 0
         self.misses = 0
+        self.errors = 0
         if client is not None:
             self._client = client
         elif url:
@@ -33,7 +37,12 @@ class OptionalRedisCache:
         if not self._client:
             return None
         key = make_cache_key(prefix, payload)
-        raw = self._client.get(key)
+        try:
+            raw = self._client.get(key)
+        except Exception as exc:
+            self.errors += 1
+            logger.warning("Redis cache get failed (%s); falling back to uncached lookup", exc)
+            return None
         if raw is None:
             self.misses += 1
             return None
@@ -47,7 +56,11 @@ class OptionalRedisCache:
         if not self._client:
             return
         key = make_cache_key(prefix, payload)
-        self._client.setex(key, self.ttl_seconds, json.dumps(value))
+        try:
+            self._client.setex(key, self.ttl_seconds, json.dumps(value))
+        except Exception as exc:
+            self.errors += 1
+            logger.warning("Redis cache set failed (%s); continuing without caching", exc)
 
 
 cache = OptionalRedisCache(url=REDIS_URL or None)

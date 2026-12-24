@@ -66,6 +66,14 @@ def test_knowledge_graph_contains_all_node_types_and_queries():
     assert kb_sections_for_product("UnknownProduct", graph=kg) == []
 
 
+class _DownRedis:
+    def get(self, _key: str):
+        raise ConnectionError("redis connection refused")
+
+    def setex(self, _key: str, _ttl: int, _value: str):
+        raise ConnectionError("redis connection refused")
+
+
 def test_optional_redis_cache_hits_misses_and_noop_when_disabled():
     disabled = OptionalRedisCache(url=None)
     assert disabled.enabled is False
@@ -83,3 +91,12 @@ def test_optional_redis_cache_hits_misses_and_noop_when_disabled():
     assert first == second
     assert cache.misses == 1
     assert cache.hits == 1
+    assert cache.errors == 0
+
+
+def test_optional_redis_cache_falls_back_when_redis_is_down():
+    down_cache = OptionalRedisCache(client=_DownRedis(), ttl_seconds=60)
+    results = retrieve_kb("CloudSync webhook Snowflake", top_k=3, cache_client=down_cache)
+    assert len(results) > 0
+    assert down_cache.hits == 0
+    assert down_cache.errors == 2

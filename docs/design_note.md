@@ -26,8 +26,8 @@ DeskMind v2 wraps the core Python triage and account-health pipelines behind a *
 ## 5. Evaluation & Quality Gate
 
 - **Historical live baseline (`eval/live_eval_report.json`):** Prior Groq `llama-3.3-70b-versatile` run scored `0.7840` average (`Task 1: 0.7278`, `Task 2: 0.8403`, `3/12` passed).
-- **CI Gate (`.github/workflows/ci.yml`, `scripts/eval_gate.py`, `eval/thresholds.json`):** Enforces ruff lint/format, `pytest --cov-fail-under=68`, offline pipeline evaluation (`0.9833` avg; `T1-04` honestly scores `0.8` because TF-IDF top score is `0.1863 < 0.20`), and Docker build.
-- **Phase 4 Metrics (`app/eval/metrics.py`, `app/eval/judge.py`):** Per-class precision/recall/F1, macro F1, confusion matrices, repeated-run mean ± std stored in `eval_runs`, and an LLM-as-judge rubric with human-agreement calculation. All 120 golden tickets in `eval/golden/tickets_labeled.jsonl` are drafted and marked `needs human review`.
+- **CI Gate (`.github/workflows/ci.yml`, `scripts/eval_gate.py`, `eval/thresholds.json`):** Enforces ruff lint/format, `pytest --cov-fail-under=68`, an **offline regression check** (`0.9833` avg with mocked LLM — **not** live model quality; `T1-04` honestly scores `0.8` because TF-IDF top score is `0.1863 < 0.20`), and Docker build.
+- **Phase 4 Metrics (`app/eval/metrics.py`, `app/eval/judge.py`):** Per-class precision/recall/F1, macro F1, confusion matrices, repeated-run mean ± std stored in `eval_runs`, and an LLM-as-judge rubric with human-agreement calculation. Currently **0 / 120** golden tickets in `eval/golden/tickets_labeled.jsonl` are human-reviewed and **0 / 20** responses are hand-scored for judge agreement.
 
 ## 6. Deployment & Observability
 

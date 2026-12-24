@@ -1,0 +1,3 @@
+# Optional benchmark-only dependencies (not installed for API runtime or Docker image).
+# Used exclusively by scripts/compare_retrieval.py.
+sentence-transformers>=3,<6
