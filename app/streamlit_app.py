@@ -16,7 +16,7 @@ from app.schemas import AccountHealthResult, TriageResult
 
 st.set_page_config(
     page_title="DeskMind | AI Support & TAM Portal",
-    page_icon="🛡️",
+    page_icon=str(PROJECT_ROOT / "assets" / "deskmind-icon.png"),
     layout="wide",
 )
 

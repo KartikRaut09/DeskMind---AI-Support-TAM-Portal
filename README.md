@@ -1,6 +1,8 @@
 <div align="center">
 
-# DeskMind v2
+<p>
+  <img src="assets/deskmind-logo.png" alt="DeskMind" width="520" />
+</p>
 
 ### Production-Style AI Support Triage & Account-Health Intelligence Service
 

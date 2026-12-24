@@ -16,6 +16,8 @@ __pycache__/
 *.db
 eval/offline_eval_report.json
 eval/reports/
+web/node_modules/
+web/dist/
 .idea/
 .vscode/
 
