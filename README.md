@@ -235,7 +235,6 @@ DeskMind/
 - [`docs/retrieval_comparison.md`](docs/retrieval_comparison.md) — TF-IDF vs embeddings vs hybrid benchmark
 - [`docs/deploy.md`](docs/deploy.md) — AWS App Runner + RDS Terraform setup, cost estimate, teardown
 - [`docs/k8s.md`](docs/k8s.md) — local `kind` deployment and Prometheus observability
-- [`docs/demo_script.md`](docs/demo_script.md) — 2–3 minute walkthrough script
 - [`docs/audits/final-2.md`](docs/audits/final-2.md) — latest clean-clone repository audit
 - [`RESUME_FACTS.md`](RESUME_FACTS.md) — measured facts only (no unverified claims)
 
